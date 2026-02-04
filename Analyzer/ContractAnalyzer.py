@@ -19,6 +19,7 @@ from Interpreter.Semantics.Update import Update
 from Interpreter.Semantics.DebugInitializer import DebugInitializer
 from Interpreter.Semantics.Refine import Refine
 from Interpreter.Engine import Engine
+from Analyzer.GuardianVerificationEngine import GuardianVerificationEngine
 
 import re
 
@@ -49,6 +50,13 @@ class ContractAnalyzer:
 
         # for Multiple Contract
         self.contract_cfgs = {} # name -> CFG
+        self.library_cfgs = {} # name -> LibraryCFG
+
+        # ★ 함수 호출 순서 문제 해결용
+        # Evaluation.py에서 함수가 아직 분석 안 되어서 Top 반환 시 함수명 저장
+        self.pending_callee_name = None
+        # callee_name -> List[(caller_fcfg, call_node)] 매핑
+        self.pending_calls: dict[str, list] = {}
 
         self.evaluator = Evaluation(self)
         self.updater = Update(self)
@@ -57,12 +65,31 @@ class ContractAnalyzer:
         self.engine = Engine(self)
         self.builder = DynamicCFGBuilder(self)
         self.recorder = RecordManager()
+        self.guardian_verifier = GuardianVerificationEngine(self)
 
         self.analysis_per_line = self.recorder.ledger
+
+        # ★ Intent annotation 저장용
+        self.during_annotations: dict[int, list] = {}  # line_no -> [clause_dicts]
+        self.post_annotations: dict[int, list] = {}    # line_no -> [clause_dicts]
+
+        # ★ Pragma 정보 저장용
+        self.pragma_directives: dict[str, str] = {}  # pragma_name -> pragma_value
 
     """
     Prev analysis part
     """
+
+    # ────────────────────────────────────────────────────────────────
+    #  Pragma 처리
+    # ----------------------------------------------------------------
+    def process_pragma_directive(self, pragma_name: str, pragma_value: str):
+        """
+        pragma directive를 처리하고 저장
+        예: pragma solidity ^0.6.12;
+        """
+        self.pragma_directives[pragma_name] = pragma_value
+        # 필요시 solidity 버전에 따른 처리 추가 가능
 
     # ────────────────────────────────────────────────────────────────
     #  ContractAnalyzer   (class body 안)
@@ -161,6 +188,8 @@ class ContractAnalyzer:
         if not s:
             return False
         if s == "}":  # 단독 '}'는 분석 스킵(괄호 카운트만)
+            return False
+        if s.startswith("pragma ") or s.startswith("import "):  # contract 밖 코드는 분석 스킵
             return False
         if s.startswith("//"):
             return s.startswith("// @")  # 디버그 주석만 분석
@@ -292,6 +321,10 @@ class ContractAnalyzer:
         if stripped_code == "}":
             return
 
+        # pragma, import는 contract 밖이므로 분석 불필요
+        if stripped_code.startswith('pragma ') or stripped_code.startswith('import '):
+            return
+
         if stripped_code.startswith('// @'):
             self.current_context_type = "debugUnit"
             self.current_target_contract = self.find_contract_context(start_line)
@@ -313,7 +346,9 @@ class ContractAnalyzer:
             parent_context = self.find_parent_context(start_line)
             if parent_context in ["contract", "library", "interface",
                                   "abstract contract"]:  # 시작 규칙 : interactiveSourceUnit
-                if 'constant' in stripped_code or 'immutable' in stripped_code:
+                if stripped_code.startswith('using '):
+                    self.current_context_type = "usingDirective"
+                elif 'constant' in stripped_code or 'immutable' in stripped_code:
                     self.current_context_type = "constantVariableDeclaration"
                 else:
                     self.current_context_type = "stateVariableDeclaration"
@@ -535,7 +570,9 @@ class ContractAnalyzer:
             # 코드 라인의 내용에 따라 최상위 컨텍스트를 결정
             stripped_code = code_line.strip()
 
-            if stripped_code.startswith("contract"):
+            if stripped_code.startswith("abstract contract"):
+                return "abstract contract"
+            elif stripped_code.startswith("contract"):
                 return "contract"
             elif stripped_code.startswith("interface"):
                 return "interface"
@@ -600,7 +637,7 @@ class ContractAnalyzer:
 
     # ContractAnalyzer.py  (일부)
 
-    def make_contract_cfg(self, contract_name: str):
+    def make_contract_cfg(self, contract_name: str, parent_contracts: list = None):
         """
         contract-level CFG를 처음 만들 때 한 번 호출.
         address 계열 글로벌은 UnsignedIntegerInterval(160bit) 로,
@@ -608,8 +645,42 @@ class ContractAnalyzer:
         """
         self.current_target_contract = contract_name
         cfg = StaticCFGFactory.make_contract_cfg(self, contract_name)
+        if parent_contracts:
+            cfg.parent_contracts = parent_contracts
 
-        self.line_info[self.current_start_line]['cfg_nodes'] = [cfg]
+        if self.current_start_line and self.current_start_line in self.line_info:
+            self.line_info[self.current_start_line]['cfg_nodes'] = [cfg]
+
+    def make_abstract_contract_cfg(self, contract_name: str, parent_contracts: list = None):
+        """
+        abstract contract-level CFG를 처음 만들 때 한 번 호출.
+        abstract contract는 직접 배포할 수 없지만 상속용으로 등록.
+        """
+        self.current_target_contract = contract_name
+        cfg = StaticCFGFactory.make_contract_cfg(self, contract_name)
+        cfg.is_abstract = True
+        if parent_contracts:
+            cfg.parent_contracts = parent_contracts
+
+        if self.current_start_line and self.current_start_line in self.line_info:
+            self.line_info[self.current_start_line]['cfg_nodes'] = [cfg]
+
+    def make_library_cfg(self, library_name: str):
+        """
+        library-level CFG를 처음 만들 때 한 번 호출.
+        라이브러리는 state variable이 없고 함수만 포함한다.
+        """
+        from Utils.CFG import LibraryCFG
+
+        self.current_target_contract = library_name  # 라이브러리도 contract로 처리
+        library_cfg = LibraryCFG(library_name)
+
+        # 라이브러리 CFG를 저장
+        self.library_cfgs[library_name] = library_cfg
+        self.contract_cfgs[library_name] = library_cfg  # 호환성을 위해 contract_cfgs에도 저장
+
+        if self.current_start_line and self.current_start_line in self.line_info:
+            self.line_info[self.current_start_line]['cfg_nodes'] = [library_cfg]
 
     # for interactiveEnumDefinition in Solidity.g4
     def process_enum_definition(self, enum_name):
@@ -648,6 +719,47 @@ class ContractAnalyzer:
                 enum_def.add_member(item)
         else:
             raise ValueError(f"Unable to find EnumDefinition context for line {self.current_start_line}")
+
+    def process_using_directive(self, library_name: str, target_type: str | None):
+        """
+        using LibraryName for TypeName; 또는 using LibraryName for *; 처리
+        - target_type이 None이면 모든 타입에 적용 (using_all_libraries)
+        - target_type이 있으면 해당 타입에만 적용 (using_libraries)
+        """
+        import pickle
+        import os
+
+        contract_cfg = self.contract_cfgs.get(self.current_target_contract)
+        if not contract_cfg:
+            return  # 컨트랙트 밖의 using directive는 무시
+
+        # 라이브러리 CFG 로드
+        library_cfg = None
+        pkl_path = os.path.join(
+            os.path.dirname(__file__), "..", "Libraries", "objectfile", f"{library_name}.pkl"
+        )
+
+        if os.path.exists(pkl_path):
+            # pkl 파일에서 LibraryCFG 로드
+            try:
+                with open(pkl_path, "rb") as f:
+                    library_cfg = pickle.load(f)
+            except Exception:
+                pass  # 로드 실패 시 무시
+
+        if library_cfg is None:
+            # Address 등 pkl 파일이 없는 라이브러리는 stub 처리
+            # using_libraries에 이름만 저장 (find_library_function에서 None 반환)
+            return
+
+        # LibraryCFG를 using_libraries/using_all_libraries에 등록
+        if target_type is None:
+            # using Library for *;
+            if library_cfg not in contract_cfg.using_all_libraries:
+                contract_cfg.using_all_libraries.append(library_cfg)
+        else:
+            # using Library for TypeName;
+            contract_cfg.using_libraries[target_type] = library_cfg
 
     # for interactiveStructDefinition in Solidity.g4
     def process_struct_definition(self, struct_name):
@@ -891,6 +1003,13 @@ class ContractAnalyzer:
             modifiers: list[str],
             returns: list[Variables] | None,
     ):
+        # ★ 이전 함수 분석 완료 처리 - pending_calls 재분석
+        if self.current_target_function and self.current_target_function in self.pending_calls:
+            prev_func = self.current_target_function
+            for (caller_fcfg, call_node) in self.pending_calls[prev_func]:
+                self.engine.reinterpret_from(caller_fcfg, call_node)
+            del self.pending_calls[prev_func]
+
         contract_cfg = self.contract_cfgs[self.current_target_contract]
         if contract_cfg is None:
             raise ValueError(f"Contract CFG for {self.current_target_contract} not found.")
@@ -1456,6 +1575,15 @@ class ContractAnalyzer:
         )
         # (Evaluate → Update 경유로 변수 변화는 자동 기록됨)
 
+        # ②-A) ★ pending call 확인 및 등록 ----------------------------
+        if self.pending_callee_name:
+            callee = self.pending_callee_name
+            if callee not in self.pending_calls:
+                self.pending_calls[callee] = []
+            # (caller_fcfg, call_node) 저장
+            self.pending_calls[callee].append((fcfg, cur_blk))
+            self.pending_callee_name = None  # 리셋
+
         # ③ CFG 노드/엣지 정리  ----------------------------------------
         stmt_blk = self.builder.build_function_call_statement(
             cur_block=cur_blk,
@@ -1487,6 +1615,239 @@ class ContractAnalyzer:
     def process_function_call_options(self, expr):
         # Handle function calls with options
         pass
+
+    # ═══════════════════════════════════════════════════════════════════
+    #  INTENT ANNOTATION PROCESSORS (@During, @Post)
+    # ═══════════════════════════════════════════════════════════════════
+
+    def _cfg_node_at(self, line_no: int):
+        """해당 라인의 CFG 노드 반환"""
+        info = self.line_info.get(line_no, {})
+        nodes = info.get("cfg_nodes", [])
+        return nodes[0] if nodes else None
+
+    def process_during(self, clauses: list[dict], logic_ops: list[str]) -> dict:
+        """
+        @During annotation 처리 (새 문법)
+        clauses: list of clause dicts (kind, var, op, etc.)
+        logic_ops: list of '&&' or '||'
+
+        Intent를 CFG 노드에 저장하고, 해석 시점에 검증한다.
+        """
+        line_no = self.current_start_line
+        cfg_node = self._cfg_node_at(line_no)
+
+        # annotation 저장 (기존 호환성)
+        if line_no not in self.during_annotations:
+            self.during_annotations[line_no] = []
+        self.during_annotations[line_no].append({"clauses": clauses, "logic_ops": logic_ops})
+
+        # CFG 노드에 intent 저장 (해석 시 검증용)
+        if cfg_node is not None:
+            intent_data = {
+                "type": "during",
+                "clauses": clauses,
+                "logic_ops": logic_ops,
+                "line_no": line_no
+            }
+            cfg_node.intents.append(intent_data)
+            return {"status": "pending", "message": "Intent attached to CFG node, will be verified during interpretation"}
+
+        # CFG 노드가 없으면 즉시 검증 (fallback)
+        if len(clauses) == 1:
+            result = self._verify_during_clause(clauses[0], line_no, cfg_node)
+        else:
+            result = self._verify_during_compound(clauses, logic_ops, line_no, cfg_node)
+
+        self.recorder.record_verification_result(line_no, "during", result)
+        return result
+
+    def _verify_during_clause(self, clause: dict, line_no: int, cfg_node) -> dict:
+        """개별 during clause 검증"""
+        kind = clause.get("kind")
+
+        if kind == "beforeAfter":
+            return self.guardian_verifier.verify_during_before_after(
+                var_ref=clause["var"], comp_op=clause["op"],
+                line_no=line_no, cfg_node=cfg_node
+            )
+        elif kind == "assignCurrent":
+            return self.guardian_verifier.verify_during_assign_current(
+                var_ref=clause["var"], comp_op=clause["op"],
+                line_no=line_no, cfg_node=cfg_node
+            )
+        elif kind == "functionArg":
+            return self.guardian_verifier.verify_during_function_arg(
+                func_name=clause["func_name"], arg_index=clause["arg_index"],
+                comp_op=clause["op"], rhs_expr=clause["rhs"],
+                line_no=line_no, cfg_node=cfg_node
+            )
+        elif kind == "retExpr":
+            return self.guardian_verifier.verify_during_return_expression(
+                comp_op=clause["op"], value_expr=clause["rhs"],
+                line_no=line_no, cfg_node=cfg_node
+            )
+        elif kind == "retIndex":
+            return self.guardian_verifier.verify_during_return_index(
+                index=clause["index"], comp_op=clause["op"], value_expr=clause["rhs"],
+                line_no=line_no, cfg_node=cfg_node
+            )
+        elif kind == "retVar":
+            return self.guardian_verifier.verify_during_return_variable(
+                var_ref=clause["lhs"], comp_op=clause["op"], value_expr=clause["rhs"],
+                line_no=line_no, cfg_node=cfg_node
+            )
+        elif kind == "direct":
+            return self.guardian_verifier.verify_during_direct_comparison(
+                lhs_expr=clause["lhs"], comp_op=clause["op"], rhs_expr=clause["rhs"],
+                line_no=line_no, cfg_node=cfg_node
+            )
+        elif kind == "implication":
+            return self.guardian_verifier.verify_during_implication(
+                antecedent=clause["antecedent"], consequent=clause["consequent"],
+                line_no=line_no, cfg_node=cfg_node
+            )
+        else:
+            return {"status": "error", "message": f"Unknown during clause kind: {kind}"}
+
+    def _verify_during_compound(self, clauses: list[dict], logic_ops: list[str],
+                                 line_no: int, cfg_node) -> dict:
+        """복합 during clause 검증 (&& / ||)"""
+        results = [self._verify_during_clause(c, line_no, cfg_node) for c in clauses]
+
+        # 간단한 로직: && = 모두 success, || = 하나라도 success
+        statuses = [r.get("status") for r in results]
+
+        if all(op == "&&" for op in logic_ops):
+            if all(s == "success" for s in statuses):
+                final_status = "success"
+            elif any(s == "violated" for s in statuses):
+                final_status = "violated"
+            else:
+                final_status = "warning"
+        else:  # || 포함
+            if any(s == "success" for s in statuses):
+                final_status = "success"
+            elif all(s == "violated" for s in statuses):
+                final_status = "violated"
+            else:
+                final_status = "warning"
+
+        return {
+            "status": final_status,
+            "kind": "duringCompound",
+            "line": line_no,
+            "details": {"clauses": results, "logic_ops": logic_ops}
+        }
+
+    def process_post(self, clauses: list[dict], logic_ops: list[str]) -> dict:
+        """
+        @Post annotation 처리 (새 문법)
+
+        Intent를 함수 exit 노드에 저장하고, 함수 종료 시점에 검증한다.
+        """
+        line_no = self.current_start_line
+        fn_cfg = self.current_target_function_cfg
+
+        # annotation 저장 (기존 호환성)
+        if line_no not in self.post_annotations:
+            self.post_annotations[line_no] = []
+        self.post_annotations[line_no].append({"clauses": clauses, "logic_ops": logic_ops})
+
+        # 함수 exit 노드에 intent 저장 (해석 시 검증용)
+        if fn_cfg is not None:
+            exit_node = fn_cfg.get_exit_node() if hasattr(fn_cfg, 'get_exit_node') else None
+            if exit_node is not None and hasattr(exit_node, 'intents'):
+                intent_data = {
+                    "type": "post",
+                    "clauses": clauses,
+                    "logic_ops": logic_ops,
+                    "line_no": line_no
+                }
+                exit_node.intents.append(intent_data)
+                return {"status": "pending", "message": "Post intent attached to exit node, will be verified at function end"}
+
+        # fallback: 즉시 검증
+        if len(clauses) == 1:
+            result = self._verify_post_clause(clauses[0], line_no, fn_cfg)
+        else:
+            # 복합 clause
+            result = self._verify_post_compound(clauses, logic_ops, line_no, fn_cfg)
+
+        self.recorder.record_verification_result(line_no, "post", result)
+        return result
+
+    def _verify_post_clause(self, clause: dict, line_no: int, fn_cfg) -> dict:
+        """개별 post clause 검증"""
+        kind = clause.get("kind")
+
+        if kind == "entryExit":
+            return self.guardian_verifier.verify_post_entry_exit(
+                var_ref=clause["var"], comp_op=clause["op"],
+                line_no=line_no, fn_cfg=fn_cfg
+            )
+        elif kind == "unchanged":
+            return self.guardian_verifier.verify_post_unchanged(
+                var_ref=clause["var"], line_no=line_no, fn_cfg=fn_cfg
+            )
+        elif kind == "retExpr":
+            return self.guardian_verifier.verify_post_return_expression(
+                comp_op=clause["op"], value_expr=clause["rhs"],
+                line_no=line_no, fn_cfg=fn_cfg
+            )
+        elif kind == "retIndex":
+            return self.guardian_verifier.verify_post_return_index(
+                index=clause["index"], comp_op=clause["op"], value_expr=clause["rhs"],
+                line_no=line_no, fn_cfg=fn_cfg
+            )
+        elif kind == "retVar":
+            return self.guardian_verifier.verify_post_return_variable(
+                var_ref=clause["lhs"], comp_op=clause["op"], value_expr=clause["rhs"],
+                line_no=line_no, fn_cfg=fn_cfg
+            )
+        elif kind == "direct":
+            return self.guardian_verifier.verify_post_direct_comparison(
+                lhs_expr=clause["lhs"], comp_op=clause["op"], rhs_expr=clause["rhs"],
+                line_no=line_no, fn_cfg=fn_cfg
+            )
+        elif kind == "implication":
+            return self.guardian_verifier.verify_post_implication(
+                antecedent=clause["antecedent"], consequent=clause["consequent"],
+                line_no=line_no, fn_cfg=fn_cfg
+            )
+        else:
+            return {"status": "error", "message": f"Unknown post clause kind: {kind}"}
+
+    def _verify_post_compound(self, clauses: list[dict], logic_ops: list[str],
+                               line_no: int, fn_cfg) -> dict:
+        """복합 post clause 검증 (&& / ||)"""
+        results = [self._verify_post_clause(c, line_no, fn_cfg) for c in clauses]
+
+        statuses = [r.get("status") for r in results]
+
+        if all(op == "&&" for op in logic_ops):
+            if all(s == "success" for s in statuses):
+                final_status = "success"
+            elif any(s == "violated" for s in statuses):
+                final_status = "violated"
+            else:
+                final_status = "warning"
+        else:
+            if any(s == "success" for s in statuses):
+                final_status = "success"
+            elif all(s == "violated" for s in statuses):
+                final_status = "violated"
+            else:
+                final_status = "warning"
+
+        return {
+            "status": final_status,
+            "kind": "postCompound",
+            "line": line_no,
+            "details": {"clauses": results, "logic_ops": logic_ops}
+        }
+
+    # ═══════════════════════════════════════════════════════════════════
 
     def process_if_statement(self, condition_expr: Expression) -> None:
         # ── 1. CFG 컨텍스트 ─────────────────────────────────────────────
@@ -2329,6 +2690,79 @@ class ContractAnalyzer:
         print("==========================\n")
 
     # ContractAnalyzer.py  (클래스 내부)
+
+    def flush_pending_calls(self) -> None:
+        """
+        코드 입력이 모두 끝난 후 남은 pending_calls를 처리.
+        아직 분석 안 된 함수를 호출한 곳들을 재분석.
+        """
+        if not self.pending_calls:
+            return
+
+        # 모든 pending_calls 처리
+        for callee_name, call_infos in list(self.pending_calls.items()):
+            # 해당 함수가 이제 분석됐는지 확인
+            ccf = self.contract_cfgs.get(self.current_target_contract)
+            if ccf and callee_name in ccf.functions:
+                for (caller_fcfg, call_node) in call_infos:
+                    self.engine.reinterpret_from(caller_fcfg, call_node)
+                del self.pending_calls[callee_name]
+
+        # 여전히 남은 pending_calls가 있으면 (외부 함수 등) 경고
+        if self.pending_calls:
+            print(f"[Warning] Unresolved pending_calls: {list(self.pending_calls.keys())}")
+
+    def add_intent_annotation(self, line_no: int, annotation: str) -> dict:
+        """
+        코드 분석 완료 후 특정 라인에 intent annotation 추가.
+        annotation: "// @During x > 0" 또는 "// @Post x(entry > exit)" 형태의 문자열
+
+        - @During: 해당 라인에 첨부만 (라인 밀림 없음)
+        - @Post: 새 라인으로 삽입하여 아래 라인들을 밀음 (함수 끝 } 와 함께 이동)
+
+        Returns: verification result dict
+        """
+        from Utils.Helper import ParserHelpers
+        from Analyzer.EnhancedSolidityVisitor import EnhancedSolidityVisitor
+
+        # annotation 타입 확인: @Post는 라인 삽입 필요
+        stripped = annotation.strip()
+        is_post = stripped.startswith("// @Post") or stripped.startswith("@Post")
+
+        # @Post인 경우: 새 라인으로 삽입하여 아래 라인들 밀기
+        if is_post:
+            self._insert_lines(line_no, [annotation])
+            # 삽입 후 해당 라인은 annotation으로 채워짐
+
+        # 1. 해당 라인의 함수 컨텍스트 찾기
+        func_name = self.find_function_context(line_no)
+        if not func_name:
+            return {"status": "error", "message": f"No function context at line {line_no}"}
+
+        # 2. 현재 컨텍스트 설정
+        self.current_start_line = line_no
+        self.current_end_line = line_no
+        self.current_target_function = func_name
+
+        ccf = self.contract_cfgs.get(self.current_target_contract)
+        if ccf:
+            self.current_target_function_cfg = ccf.get_function_cfg(func_name)
+
+        # 3. annotation 파싱 및 처리
+        try:
+            tree = ParserHelpers.generate_parse_tree(annotation, "IntentUnit")
+            visitor = EnhancedSolidityVisitor(self)
+            visitor.visit(tree)
+
+            # 4. 결과 반환 (가장 최근에 기록된 verification 결과)
+            results = self.recorder.ledger.get(line_no, [])
+            for r in reversed(results):
+                if r.get("kind") == "verification":
+                    return r
+            return {"status": "success", "message": "Annotation processed"}
+
+        except Exception as e:
+            return {"status": "error", "message": f"Failed to parse annotation: {str(e)}"}
 
     def flush_reinterpret_target(self) -> None:
         if not self._batch_targets:
