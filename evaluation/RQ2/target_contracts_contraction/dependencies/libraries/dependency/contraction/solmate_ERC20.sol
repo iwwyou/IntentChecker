@@ -2,7 +2,7 @@ pragma solidity >=0.8.0;
 
 abstract contract ERC20 {
 
-    event Transfer(address indexed from, address indexed to, uint256 amount);
+    event Transfer(address indexed _from, address indexed to, uint256 amount);
 
     event Approval(address indexed owner, address indexed spender, uint256 amount);
 
@@ -45,23 +45,23 @@ abstract contract ERC20 {
     }
 
     function transferFrom(
-        address from,
+        address _from,
         address to,
         uint256 amount
     ) public virtual returns (bool) {
-        uint256 allowed = allowance[from][msg.sender];
+        uint256 allowed = allowance[_from][msg.sender];
 
         if (allowed != type(uint256).max) {
-            allowance[from][msg.sender] = allowed - amount;
+            allowance[_from][msg.sender] = allowed - amount;
         }
 
-        balanceOf[from] -= amount;
+        balanceOf[_from] -= amount;
 
         unchecked {
             balanceOf[to] += amount;
         }
 
-        emit Transfer(from, to, amount);
+        emit Transfer(_from, to, amount);
 
         return true;
     }
@@ -137,13 +137,13 @@ abstract contract ERC20 {
         emit Transfer(address(0), to, amount);
     }
 
-    function _burn(address from, uint256 amount) internal virtual {
-        balanceOf[from] -= amount;
+    function _burn(address _from, uint256 amount) internal virtual {
+        balanceOf[_from] -= amount;
 
         unchecked {
             totalSupply -= amount;
         }
 
-        emit Transfer(from, address(0), amount);
+        emit Transfer(_from, address(0), amount);
     }
 }
