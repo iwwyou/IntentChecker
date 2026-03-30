@@ -60,43 +60,43 @@
     "event": "add"
   },
   {
-    "code": "function governorship() public view returns (address, address, address) {\n}",
+    "code": "modifier governed {\n}",
     "startLine": 11,
     "endLine": 12,
     "event": "add"
   },
   {
-    "code": "return (gov, emergency_gov, pendingGov);",
+    "code": "require(msg.sender == gov, \"!gov\");",
     "startLine": 12,
     "endLine": 12,
     "event": "add"
   },
   {
+    "code": "_;",
+    "startLine": 13,
+    "endLine": 13,
+    "event": "add"
+  },
+  {
     "code": "\n",
-    "startLine": 14,
-    "endLine": 14,
-    "event": "add"
-  },
-  {
-    "code": "function setPendingGov(address newPendingGov) governed public {\n}",
     "startLine": 15,
-    "endLine": 16,
+    "endLine": 15,
     "event": "add"
   },
   {
-    "code": "address old = pendingGov;",
+    "code": "modifier emergency_governed {\n}",
     "startLine": 16,
-    "endLine": 16,
+    "endLine": 17,
     "event": "add"
   },
   {
-    "code": "pendingGov = newPendingGov;",
+    "code": "require(msg.sender == gov || msg.sender == emergency_gov, \"!egov\");",
     "startLine": 17,
     "endLine": 17,
     "event": "add"
   },
   {
-    "code": "emit NewPendingGov(old, newPendingGov);",
+    "code": "_;",
     "startLine": 18,
     "endLine": 18,
     "event": "add"
@@ -108,63 +108,63 @@
     "event": "add"
   },
   {
-    "code": "function acceptGov() public {\n}",
+    "code": "function governorship() public view returns (address, address, address) {\n}",
     "startLine": 21,
     "endLine": 22,
     "event": "add"
   },
   {
-    "code": "require(pendingGov == msg.sender, \"!pending\");",
+    "code": "return (gov, emergency_gov, pendingGov);",
     "startLine": 22,
     "endLine": 22,
     "event": "add"
   },
   {
-    "code": "address old = gov;",
-    "startLine": 23,
-    "endLine": 23,
-    "event": "add"
-  },
-  {
-    "code": "gov = pendingGov;",
+    "code": "\n",
     "startLine": 24,
     "endLine": 24,
     "event": "add"
   },
   {
-    "code": "emit NewGov(old, pendingGov);",
+    "code": "function setPendingGov(address newPendingGov) governed public {\n}",
     "startLine": 25,
-    "endLine": 25,
+    "endLine": 26,
     "event": "add"
   },
   {
-    "code": "\n",
+    "code": "address old = pendingGov;",
+    "startLine": 26,
+    "endLine": 26,
+    "event": "add"
+  },
+  {
+    "code": "pendingGov = newPendingGov;",
     "startLine": 27,
     "endLine": 27,
     "event": "add"
   },
   {
-    "code": "function setEmergencyGov(address who) public governed {\n}",
+    "code": "emit NewPendingGov(old, newPendingGov);",
     "startLine": 28,
-    "endLine": 29,
-    "event": "add"
-  },
-  {
-    "code": "emergency_gov = who;",
-    "startLine": 29,
-    "endLine": 29,
+    "endLine": 28,
     "event": "add"
   },
   {
     "code": "\n",
-    "startLine": 31,
-    "endLine": 31,
+    "startLine": 30,
+    "endLine": 30,
     "event": "add"
   },
   {
-    "code": "function __abdicate() governed public {\n}",
+    "code": "function acceptGov() public {\n}",
+    "startLine": 31,
+    "endLine": 32,
+    "event": "add"
+  },
+  {
+    "code": "require(pendingGov == msg.sender, \"!pending\");",
     "startLine": 32,
-    "endLine": 33,
+    "endLine": 32,
     "event": "add"
   },
   {
@@ -174,13 +174,13 @@
     "event": "add"
   },
   {
-    "code": "gov = address(0);",
+    "code": "gov = pendingGov;",
     "startLine": 34,
     "endLine": 34,
     "event": "add"
   },
   {
-    "code": "emit NewGov(old, address(0));",
+    "code": "emit NewGov(old, pendingGov);",
     "startLine": 35,
     "endLine": 35,
     "event": "add"
@@ -192,43 +192,43 @@
     "event": "add"
   },
   {
-    "code": "modifier governed {\n}",
+    "code": "function setEmergencyGov(address who) public governed {\n}",
     "startLine": 38,
     "endLine": 39,
     "event": "add"
   },
   {
-    "code": "require(msg.sender == gov, \"!gov\");",
+    "code": "emergency_gov = who;",
     "startLine": 39,
     "endLine": 39,
     "event": "add"
   },
   {
-    "code": "_;",
-    "startLine": 40,
-    "endLine": 40,
-    "event": "add"
-  },
-  {
     "code": "\n",
+    "startLine": 41,
+    "endLine": 41,
+    "event": "add"
+  },
+  {
+    "code": "function __abdicate() governed public {\n}",
     "startLine": 42,
-    "endLine": 42,
+    "endLine": 43,
     "event": "add"
   },
   {
-    "code": "modifier emergency_governed {\n}",
+    "code": "address old = gov;",
     "startLine": 43,
-    "endLine": 44,
+    "endLine": 43,
     "event": "add"
   },
   {
-    "code": "require(msg.sender == gov || msg.sender == emergency_gov, \"!egov\");",
+    "code": "gov = address(0);",
     "startLine": 44,
     "endLine": 44,
     "event": "add"
   },
   {
-    "code": "_;",
+    "code": "emit NewGov(old, address(0));",
     "startLine": 45,
     "endLine": 45,
     "event": "add"
@@ -920,7 +920,7 @@
     "event": "add"
   },
   {
-    "code": "// @Post tokensNotYetStreamed[101].lastUpdate == 1000",
+    "code": "// @Post tokensNotYetStreamed[msg.sender].lastUpdate == 1000",
     "startLine": 182,
     "endLine": 182,
     "event": "add"
@@ -986,31 +986,31 @@
     "event": "add"
   },
   {
-    "code": "// @StateVar tokensNotYetStreamed[101].tokens = [0, 0]",
+    "code": "// @StateVar tokensNotYetStreamed[msg.sender].tokens = [0, 0]",
     "startLine": 155,
     "endLine": 155,
     "event": "add"
   },
   {
-    "code": "// @StateVar tokensNotYetStreamed[101].lastUpdate = [800, 800]",
+    "code": "// @StateVar tokensNotYetStreamed[msg.sender].lastUpdate = [800, 800]",
     "startLine": 156,
     "endLine": 156,
     "event": "add"
   },
   {
-    "code": "// @StateVar tokensNotYetStreamed[101].rewards = [0, 0]",
+    "code": "// @StateVar tokensNotYetStreamed[msg.sender].rewards = [0, 0]",
     "startLine": 157,
     "endLine": 157,
     "event": "add"
   },
   {
-    "code": "// @StateVar tokensNotYetStreamed[101].lastCumulativeRewardPerToken = [100, 100]",
+    "code": "// @StateVar tokensNotYetStreamed[msg.sender].lastCumulativeRewardPerToken = [100, 100]",
     "startLine": 158,
     "endLine": 158,
     "event": "add"
   },
   {
-    "code": "// @StateVar tokensNotYetStreamed[101].virtualBalance = [0, 0]",
+    "code": "// @StateVar tokensNotYetStreamed[msg.sender].virtualBalance = [0, 0]",
     "startLine": 159,
     "endLine": 159,
     "event": "add"
