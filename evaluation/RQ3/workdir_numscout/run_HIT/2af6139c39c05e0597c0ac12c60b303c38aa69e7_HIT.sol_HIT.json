@@ -1,7 +1,7 @@
 {
  "evm_code_coverage": "98.7",
  "instructions": "3365",
- "time": "600.1443567276001",
+ "time": "703.9490189552307",
  "analysis": {
   "div_in_path": [],
   "operator_order_issue": [],
