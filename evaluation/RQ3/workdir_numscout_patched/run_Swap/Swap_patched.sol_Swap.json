@@ -1,7 +1,7 @@
 {
  "evm_code_coverage": "15.4",
  "instructions": "20812",
- "time": "1816.0544972419739",
+ "time": "1802.7120444774628",
  "analysis": {
   "div_in_path": [],
   "operator_order_issue": [],

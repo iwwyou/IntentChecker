@@ -1,7 +1,7 @@
 {
- "evm_code_coverage": "59.1",
+ "evm_code_coverage": "62.3",
  "instructions": "9959",
- "time": "1808.6344537734985",
+ "time": "1802.5608348846436",
  "analysis": {
   "div_in_path": [
    [
