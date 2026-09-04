@@ -893,36 +893,6 @@
     "event": "add"
   },
   {
-    "code": "// @LocalVar lower = [0, 0]",
-    "startLine": 152,
-    "endLine": 152,
-    "event": "add"
-  },
-  {
-    "code": "// @LocalVar upper = [100, 100]",
-    "startLine": 153,
-    "endLine": 153,
-    "event": "add"
-  },
-  {
-    "code": "// @LocalVar amount = [200, 200]",
-    "startLine": 154,
-    "endLine": 154,
-    "event": "add"
-  },
-  {
-    "code": "// @LocalVar recipient = symbolicAddress 4",
-    "startLine": 155,
-    "endLine": 155,
-    "event": "add"
-  },
-  {
-    "code": "// @LocalVar unwrapBento = [0, 0]",
-    "startLine": 156,
-    "endLine": 156,
-    "event": "add"
-  },
-  {
     "code": "// @Debugging END",
     "startLine": 157,
     "endLine": 157,
