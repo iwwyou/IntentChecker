@@ -77,6 +77,7 @@ PHASE_REVIEWS_EXPRESSIBLE_25 = [
     "web3bugs_52_H_34", "web3bugs_59_H_04", "web3bugs_62_H_03", "web3bugs_62_H_10",
     "web3bugs_65_H_01", "web3bugs_70_H_04", "web3bugs_70_H_05", "web3bugs_79_H_02",
     "web3bugs_83_H_01", "numscout_EthereumGod",
+    "web3bugs_35_H_10", "web3bugs_36_H_02",
 ]
 
 

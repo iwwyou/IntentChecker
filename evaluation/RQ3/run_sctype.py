@@ -28,6 +28,33 @@ PROJECT_ROOT = SCRIPT_DIR.parent.parent
 IS_WINDOWS = platform.system() == "Windows"
 
 
+def _run_killable(cmd, cwd, timeout, env, shell=False):
+    """subprocess.run() with a timeout that actually kills the process tree.
+
+    On Windows, shell=True makes Python spawn cmd.exe, which spawns
+    npx.cmd -> node.exe; subprocess's own timeout only kills the immediate
+    cmd.exe child, leaving node.exe orphaned and holding stdout/stderr open
+    forever, so a plain retry-communicate() after the timeout hangs
+    indefinitely instead of returning. Killing the whole tree by PID via
+    ``taskkill /T`` (Windows) avoids that hang.
+    """
+    proc = subprocess.Popen(
+        cmd, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+        text=True, encoding="utf-8", errors="replace", env=env, shell=shell,
+    )
+    try:
+        stdout, stderr = proc.communicate(timeout=timeout)
+        return subprocess.CompletedProcess(cmd, proc.returncode, stdout, stderr)
+    except subprocess.TimeoutExpired:
+        if shell and IS_WINDOWS:
+            subprocess.run(["taskkill", "/F", "/T", "/PID", str(proc.pid)],
+                            capture_output=True)
+        else:
+            proc.kill()
+        stdout, stderr = proc.communicate()  # pipes now closed; returns immediately
+        raise subprocess.TimeoutExpired(cmd, timeout, output=stdout, stderr=stderr)
+
+
 def _default_solc_artifacts() -> Path:
     return Path.home() / ".solc-select" / "artifacts"
 
@@ -95,10 +122,32 @@ SCTYPE_CASES = {
         "hardhat_root": "70",
         "solc": "0.8.9",
     },
+    # Added beyond the original 7 -- same file/project/solc as web3bugs_70_H_10
+    # (LiquidityBasedTWAP.sol, contest 70), so the already-committed
+    # Vader_Protocol_p3 type files cover these two for free, no new typefile
+    # fetch needed.
+    "web3bugs_70_H_04": {
+        "typefile_dir": "Vader_Protocol_p3/contracts/lbt",
+        "hardhat_root": "70",
+        "solc": "0.8.9",
+    },
+    "web3bugs_70_H_05": {
+        "typefile_dir": "Vader_Protocol_p3/contracts/lbt",
+        "hardhat_root": "70",
+        "solc": "0.8.9",
+    },
     "web3bugs_101_H_01": {
         "typefile_dir": "Sublime_p2/sublime-v1/contracts/PooledCreditLine",
         "hardhat_root": "101/sublime-v1",
         "solc": "0.7.6",
+    },
+    # Added when expanding RQ3 to the full 74-eligible set -- same target file
+    # (LiquidityBasedTWAP.sol, contest 70) as web3bugs_70_H_10/70_H_04/70_H_05,
+    # so it reuses the same committed Vader_Protocol_p3 type files for free.
+    "web3bugs_70_H_03": {
+        "typefile_dir": "Vader_Protocol_p3/contracts/lbt",
+        "hardhat_root": "70",
+        "solc": "0.8.9",
     },
 }
 
@@ -267,8 +316,20 @@ def run_sctype(case_id: str, case_cfg: dict, case_meta: dict, output_dir: Path):
     result_path = output_dir / f"{case_id}.json"
     meta_path = output_dir / f"{case_id}.json.metadata.json"
     if result_path.exists():
-        print(f"  Already done, skipping.")
-        return
+        # Only a genuinely completed run should block a retry -- error/timeout
+        # results are still written to result_path (useful for debugging), but
+        # must not silently count as "done" forever. A stale error result is
+        # removed so this case is picked up again on the next invocation.
+        try:
+            prev_success = json.loads(result_path.read_text(encoding="utf-8")).get("success", False)
+        except Exception:
+            prev_success = False
+        if prev_success:
+            print(f"  Already done, skipping.")
+            return
+        print(f"  Previous result was an error -- retrying.")
+        result_path.unlink(missing_ok=True)
+        meta_path.unlink(missing_ok=True)
 
     hardhat_root = WEB3BUGS_ROOT / case_cfg["hardhat_root"]
     solc_ver = case_cfg["solc"]
@@ -293,16 +354,19 @@ def run_sctype(case_id: str, case_cfg: dict, case_meta: dict, output_dir: Path):
     if not artifacts_dir.exists():
         print(f"  Compiling with hardhat...")
         npx_cmd = shutil.which("npx") or (shutil.which("npx.cmd") if IS_WINDOWS else None) or "npx"
-        compile_proc = subprocess.run(
-            [npx_cmd, "hardhat", "compile"],
-            cwd=str(hardhat_root),
-            capture_output=True, text=True, encoding="utf-8", errors="replace",
-            timeout=300,
-            env={**os.environ, "HARDHAT_NETWORK": "hardhat"},
-            shell=IS_WINDOWS,
-        )
-        if compile_proc.returncode != 0:
-            print(f"  [WARN] Hardhat compile issue: {compile_proc.stderr[-200:]}")
+        try:
+            compile_proc = _run_killable(
+                [npx_cmd, "hardhat", "compile"],
+                cwd=str(hardhat_root), timeout=300,
+                env={**os.environ, "HARDHAT_NETWORK": "hardhat"},
+                shell=IS_WINDOWS,
+            )
+            if compile_proc.returncode != 0:
+                print(f"  [WARN] Hardhat compile issue: {compile_proc.stderr[-200:]}")
+        except subprocess.TimeoutExpired:
+            # Not fatal to the case: slither's own --hardhat-ignore-compile
+            # run below may still succeed against stale/partial artifacts.
+            print(f"  [WARN] Hardhat compile timed out after 300s, continuing anyway")
 
     # Copy type files to hardhat_root (CWD for slither)
     # ScType looks for type files in CWD
@@ -396,6 +460,16 @@ def run_sctype(case_id: str, case_cfg: dict, case_meta: dict, output_dir: Path):
             pass
 
 
+def _classify_outcome(status: str) -> str:
+    if status == "ok":
+        return "completed"
+    if status == "timeout":
+        return "timeout"
+    if status == "hardhat_root_not_found":
+        return "unsupported"
+    return "failed"
+
+
 def build_summary(output_dir: Path, case_mapping: dict):
     """Build unified summary.json from individual result files."""
     summary = []
@@ -423,6 +497,7 @@ def build_summary(output_dir: Path, case_mapping: dict):
                                  if any(fn.strip().lower() in r.get("description", "").lower()
                                         for fn in target_func.split(";") if fn.strip())]
 
+        status = "ok" if result.get("success") else meta.get("error", "error")
         entry = {
             "case_id": case_id,
             "tool": "sctype",
@@ -431,8 +506,8 @@ def build_summary(output_dir: Path, case_mapping: dict):
                                  (["typecheck-error"] if detected else []),
             "findings": warnings,
             "time": meta.get("used_time", 0),
-            "status": "ok" if result.get("success") else
-                      meta.get("error", "error"),
+            "status": status,
+            "outcome": _classify_outcome(status),
         }
         summary.append(entry)
 
@@ -441,9 +516,14 @@ def build_summary(output_dir: Path, case_mapping: dict):
 
 
 def json_save(path: Path, data):
+    # Atomic (temp + replace) so a Ctrl-C mid-write never leaves a partial
+    # file that a later resume would either mistake for a completed case
+    # or fail to parse.
     path.parent.mkdir(parents=True, exist_ok=True)
-    with open(path, "w", encoding="utf-8") as f:
+    tmp = str(path) + ".tmp"
+    with open(tmp, "w", encoding="utf-8") as f:
         json.dump(data, f, indent=2, ensure_ascii=False)
+    os.replace(tmp, path)
 
 
 def main():

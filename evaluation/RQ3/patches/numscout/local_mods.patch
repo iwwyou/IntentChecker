@@ -19,10 +19,47 @@ new mode 100644
 diff --git a/cfg_builder/sym_exec.py b/cfg_builder/sym_exec.py
 old mode 100755
 new mode 100644
-index 605c9fa..c5dc237
---- a/cfg_builder/sym_exec.py
-+++ b/cfg_builder/sym_exec.py
-@@ -922,7 +922,7 @@ def sym_exec_block(params, block, pre_block, depth, func_call, current_func_name
+@@ -873,9 +873,16 @@
+                     return
+                 func_call = global_state["pc"]
+                 new_params.global_state["func_jump_path"].append(global_state["pc"])
+-        sym_exec_block(
+-            new_params, successor, block, depth, func_call, current_func_name
+-        )
++        try:
++            sym_exec_block(
++                new_params, successor, block, depth, func_call, current_func_name
++            )
++        except (TimeoutError, KeyboardInterrupt):
++            raise
++        except Exception as e:
++            if global_params.DEBUG_MODE:
++                traceback.print_exc()
++                exit(-1)
+ 
+         updated_count_number = visited_edges[current_edge] - 1
+         visited_edges.update({current_edge: updated_count_number})
+@@ -883,9 +890,16 @@
+         successor = vertices[block].get_falls_to()
+         new_params = params.copy()
+         new_params.global_state["pc"] = successor
+-        sym_exec_block(
+-            new_params, successor, block, depth, func_call, current_func_name
+-        )
++        try:
++            sym_exec_block(
++                new_params, successor, block, depth, func_call, current_func_name
++            )
++        except (TimeoutError, KeyboardInterrupt):
++            raise
++        except Exception as e:
++            if global_params.DEBUG_MODE:
++                traceback.print_exc()
++                exit(-1)
+ 
+         updated_count_number = visited_edges[current_edge] - 1
+         visited_edges.update({current_edge: updated_count_number})
+@@ -922,7 +936,7 @@
                  sym_exec_block(
                      new_params, left_branch, block, depth, func_call, current_func_name
                  )
@@ -31,7 +68,7 @@ index 605c9fa..c5dc237
              raise
          except Exception as e:
              if global_params.DEBUG_MODE:
-@@ -960,7 +960,7 @@ def sym_exec_block(params, block, pre_block, depth, func_call, current_func_name
+@@ -960,7 +974,7 @@
                  sym_exec_block(
                      new_params, right_branch, block, depth, func_call, current_func_name
                  )
@@ -40,7 +77,23 @@ index 605c9fa..c5dc237
              raise
          except Exception as e:
              if global_params.DEBUG_MODE:
-@@ -2377,22 +2377,36 @@ class TimeoutError(Exception):
+@@ -1282,6 +1296,7 @@
+             else:
+                 first = to_symbolic(first)
+                 second = to_symbolic(second)
++                third = to_symbolic(third)
+                 solver.push()
+                 solver.add(Not(third == 0))
+                 if check_sat(solver) == unsat:
+@@ -1312,6 +1327,7 @@
+             else:
+                 first = to_symbolic(first)
+                 second = to_symbolic(second)
++                third = to_symbolic(third)
+                 solver.push()
+                 solver.add(Not(third == 0))
+                 if check_sat(solver) == unsat:
+@@ -2377,22 +2393,36 @@
  
  
  class Timeout:
@@ -81,7 +134,7 @@ index 605c9fa..c5dc237
  
  def do_nothing():
      pass
-@@ -2432,7 +2446,7 @@ def run_build_cfg_and_analyze(timeout_cb=do_nothing):
+@@ -2432,7 +2462,7 @@
          with Timeout(sec=global_params.GLOBAL_TIMEOUT):
              build_cfg_and_analyze()
          log.debug("Done Symbolic execution")
@@ -138,6 +191,15 @@ index 50a8ef5..9d44d98
 diff --git a/global_params.py b/global_params.py
 old mode 100755
 new mode 100644
+@@ -7,7 +7,7 @@
+ PRINT_MODE = 0
+ 
+ # enable log file to print all exception
+-DEBUG_MODE = 1
++DEBUG_MODE = 0
+ 
+ ###
+ # z3 Timeout for path in ms
 diff --git a/inputter/__init__.py b/inputter/__init__.py
 old mode 100755
 new mode 100644

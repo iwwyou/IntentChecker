@@ -7,7 +7,9 @@
       "div_in_path"
     ],
     "time": 1802.6799812316895,
-    "status": "ok"
+    "status": "ok",
+    "outcome": "completed",
+    "patched": false
   },
   {
     "case_id": "numscout_Nokon",
@@ -19,15 +21,19 @@
       "exchange_rounding"
     ],
     "time": 215.40351700782776,
-    "status": "ok"
+    "status": "ok",
+    "outcome": "completed",
+    "patched": false
   },
   {
-    "case_id": "numscout_SwordCrowdsale",
+    "case_id": "flyinointment_SwordCrowdsale",
     "tool": "numscout",
     "detected": false,
     "detected_patterns": [],
-    "time": 0.2398982048034668,
-    "status": "ok"
+    "time": 0.2565584182739258,
+    "status": "ok",
+    "outcome": "completed",
+    "patched": false
   },
   {
     "case_id": "numscout_BoostToken_operator",
@@ -35,7 +41,9 @@
     "detected": false,
     "detected_patterns": [],
     "time": 54.40987038612366,
-    "status": "ok"
+    "status": "ok",
+    "outcome": "completed",
+    "patched": false
   },
   {
     "case_id": "numscout_BoostToken_indivisible",
@@ -43,7 +51,19 @@
     "detected": false,
     "detected_patterns": [],
     "time": 55.82002019882202,
-    "status": "ok"
+    "status": "ok",
+    "outcome": "completed",
+    "patched": false
+  },
+  {
+    "case_id": "numscout_EthereumGod",
+    "tool": "numscout",
+    "detected": false,
+    "detected_patterns": [],
+    "time": 1207.9849407672882,
+    "status": "ok",
+    "outcome": "completed",
+    "patched": false
   },
   {
     "case_id": "numscout_HIT",
@@ -55,7 +75,18 @@
       "profit_opportunity"
     ],
     "time": 677.3664884567261,
-    "status": "ok"
+    "status": "ok",
+    "outcome": "completed",
+    "patched": false
+  },
+  {
+    "case_id": "web3bugs_35_H_12",
+    "tool": "numscout",
+    "detected": false,
+    "detected_patterns": [],
+    "time": 4.867043495178223,
+    "status": "external_library_linking",
+    "outcome": "unsupported"
   },
   {
     "case_id": "web3bugs_45_H_01",
@@ -65,7 +96,28 @@
       "div_in_path"
     ],
     "time": 227.59681606292725,
-    "status": "ok"
+    "status": "ok",
+    "outcome": "completed",
+    "patched": false
+  },
+  {
+    "case_id": "web3bugs_112_H_01",
+    "tool": "numscout",
+    "detected": false,
+    "detected_patterns": [],
+    "time": 12.776798725128174,
+    "status": "ok",
+    "outcome": "completed",
+    "patched": false
+  },
+  {
+    "case_id": "web3bugs_3_H_04",
+    "tool": "numscout",
+    "detected": false,
+    "detected_patterns": [],
+    "time": 2.8803465366363525,
+    "status": "no_output",
+    "outcome": "failed"
   },
   {
     "case_id": "web3bugs_101_H_01",
@@ -73,7 +125,37 @@
     "detected": false,
     "detected_patterns": [],
     "time": 1801.1711921691895,
-    "status": "ok"
+    "status": "ok",
+    "outcome": "completed",
+    "patched": false
+  },
+  {
+    "case_id": "web3bugs_29_H_11",
+    "tool": "numscout",
+    "detected": false,
+    "detected_patterns": [],
+    "time": 1.111548900604248,
+    "status": "compile_error",
+    "outcome": "unsupported"
+  },
+  {
+    "case_id": "web3bugs_35_H_10",
+    "tool": "numscout",
+    "detected": false,
+    "detected_patterns": [],
+    "time": 6.344868183135986,
+    "status": "external_library_linking",
+    "outcome": "unsupported"
+  },
+  {
+    "case_id": "web3bugs_42_H_01",
+    "tool": "numscout",
+    "detected": false,
+    "detected_patterns": [],
+    "time": 65.41881728172302,
+    "status": "ok",
+    "outcome": "completed",
+    "patched": false
   },
   {
     "case_id": "web3bugs_47_H_02",
@@ -81,7 +163,19 @@
     "detected": false,
     "detected_patterns": [],
     "time": 287.7852509021759,
-    "status": "ok"
+    "status": "ok",
+    "outcome": "completed",
+    "patched": false
+  },
+  {
+    "case_id": "web3bugs_62_H_10",
+    "tool": "numscout",
+    "detected": false,
+    "detected_patterns": [],
+    "time": 304.86715054512024,
+    "status": "ok",
+    "outcome": "completed",
+    "patched": false
   },
   {
     "case_id": "web3bugs_78_H_02",
@@ -89,7 +183,18 @@
     "detected": false,
     "detected_patterns": [],
     "time": 797.2840149402618,
-    "status": "ok"
+    "status": "ok",
+    "outcome": "completed",
+    "patched": false
+  },
+  {
+    "case_id": "web3bugs_3_H_05",
+    "tool": "numscout",
+    "detected": false,
+    "detected_patterns": [],
+    "time": 6.914144039154053,
+    "status": "no_output",
+    "outcome": "failed"
   },
   {
     "case_id": "web3bugs_5_H_07",
@@ -99,7 +204,9 @@
       "div_in_path"
     ],
     "time": 1347.4301433563232,
-    "status": "ok"
+    "status": "ok",
+    "outcome": "completed",
+    "patched": false
   },
   {
     "case_id": "web3bugs_5_H_08",
@@ -109,7 +216,9 @@
       "div_in_path"
     ],
     "time": 1359.4625642299652,
-    "status": "ok"
+    "status": "ok",
+    "outcome": "completed",
+    "patched": false
   },
   {
     "case_id": "web3bugs_5_H_12",
@@ -117,15 +226,106 @@
     "detected": false,
     "detected_patterns": [],
     "time": 44.49902367591858,
-    "status": "ok"
+    "status": "ok",
+    "outcome": "completed",
+    "patched": false
+  },
+  {
+    "case_id": "web3bugs_16_H_04",
+    "tool": "numscout",
+    "detected": false,
+    "detected_patterns": [],
+    "time": 0.05162501335144043,
+    "status": "ok",
+    "outcome": "completed",
+    "patched": false
+  },
+  {
+    "case_id": "web3bugs_16_H_06",
+    "tool": "numscout",
+    "detected": false,
+    "detected_patterns": [],
+    "time": 0.3430922031402588,
+    "status": "ok",
+    "outcome": "completed",
+    "patched": false
+  },
+  {
+    "case_id": "web3bugs_29_H_08",
+    "tool": "numscout",
+    "detected": false,
+    "detected_patterns": [],
+    "time": 1.1255571842193604,
+    "status": "compile_error",
+    "outcome": "unsupported"
+  },
+  {
+    "case_id": "web3bugs_31_H_01",
+    "tool": "numscout",
+    "detected": false,
+    "detected_patterns": [],
+    "time": 343.2257413864136,
+    "status": "ok",
+    "outcome": "completed",
+    "patched": false
+  },
+  {
+    "case_id": "web3bugs_35_H_08",
+    "tool": "numscout",
+    "detected": false,
+    "detected_patterns": [],
+    "time": 4.882669687271118,
+    "status": "external_library_linking",
+    "outcome": "unsupported"
+  },
+  {
+    "case_id": "web3bugs_35_H_11",
+    "tool": "numscout",
+    "detected": false,
+    "detected_patterns": [],
+    "time": 159.26734900474548,
+    "status": "ok",
+    "outcome": "completed",
+    "patched": false
   },
   {
     "case_id": "web3bugs_51_H_02",
     "tool": "numscout",
     "detected": false,
     "detected_patterns": [],
-    "time": 4.408045768737793,
-    "status": "external_library_linking"
+    "time": 1801.0308306217194,
+    "status": "ok_patched",
+    "outcome": "completed",
+    "patched": true
+  },
+  {
+    "case_id": "web3bugs_52_H_04",
+    "tool": "numscout",
+    "detected": false,
+    "detected_patterns": [],
+    "time": 593.9832053184509,
+    "status": "ok",
+    "outcome": "completed",
+    "patched": false
+  },
+  {
+    "case_id": "web3bugs_52_H_23",
+    "tool": "numscout",
+    "detected": false,
+    "detected_patterns": [],
+    "time": 4.063810110092163,
+    "status": "external_library_linking",
+    "outcome": "unsupported"
+  },
+  {
+    "case_id": "web3bugs_52_H_34",
+    "tool": "numscout",
+    "detected": false,
+    "detected_patterns": [],
+    "time": 585.4038434028625,
+    "status": "ok",
+    "outcome": "completed",
+    "patched": false
   },
   {
     "case_id": "web3bugs_56_H_02",
@@ -133,7 +333,9 @@
     "detected": false,
     "detected_patterns": [],
     "time": 0.015868663787841797,
-    "status": "ok"
+    "status": "ok",
+    "outcome": "completed",
+    "patched": false
   },
   {
     "case_id": "web3bugs_58_H_02",
@@ -141,7 +343,19 @@
     "detected": false,
     "detected_patterns": [],
     "time": 6.721285343170166,
-    "status": "ok"
+    "status": "ok",
+    "outcome": "completed",
+    "patched": false
+  },
+  {
+    "case_id": "web3bugs_59_H_04",
+    "tool": "numscout",
+    "detected": false,
+    "detected_patterns": [],
+    "time": 1200.0445623397827,
+    "status": "ok",
+    "outcome": "completed",
+    "patched": false
   },
   {
     "case_id": "web3bugs_60_H_01",
@@ -149,15 +363,84 @@
     "detected": false,
     "detected_patterns": [],
     "time": 57.292173624038696,
-    "status": "ok"
+    "status": "ok",
+    "outcome": "completed",
+    "patched": false
+  },
+  {
+    "case_id": "web3bugs_62_H_03",
+    "tool": "numscout",
+    "detected": false,
+    "detected_patterns": [],
+    "time": 315.4013321399689,
+    "status": "ok",
+    "outcome": "completed",
+    "patched": false
+  },
+  {
+    "case_id": "web3bugs_70_H_04",
+    "tool": "numscout",
+    "detected": false,
+    "detected_patterns": [],
+    "time": 55.90899467468262,
+    "status": "ok",
+    "outcome": "completed",
+    "patched": false
+  },
+  {
+    "case_id": "web3bugs_70_H_05",
+    "tool": "numscout",
+    "detected": false,
+    "detected_patterns": [],
+    "time": 50.76337957382202,
+    "status": "ok",
+    "outcome": "completed",
+    "patched": false
   },
   {
     "case_id": "web3bugs_77_H_01",
     "tool": "numscout",
+    "detected": true,
+    "detected_patterns": [
+      "div_in_path",
+      "operator_order_issue"
+    ],
+    "time": 1800.813404560089,
+    "status": "ok_patched",
+    "outcome": "completed",
+    "patched": true
+  },
+  {
+    "case_id": "web3bugs_79_H_02",
+    "tool": "numscout",
+    "detected": true,
+    "detected_patterns": [
+      "div_in_path",
+      "operator_order_issue",
+      "indivisible_amount",
+      "precision_loss_trend"
+    ],
+    "time": 815.0197820663452,
+    "status": "ok",
+    "outcome": "completed"
+  },
+  {
+    "case_id": "web3bugs_113_H_05",
+    "tool": "numscout",
     "detected": false,
     "detected_patterns": [],
-    "time": 2.132934093475342,
-    "status": "external_library_linking"
+    "time": 1.6767644882202148,
+    "status": "compile_error",
+    "outcome": "unsupported"
+  },
+  {
+    "case_id": "web3bugs_36_H_02",
+    "tool": "numscout",
+    "detected": false,
+    "detected_patterns": [],
+    "time": 1202.3043420314789,
+    "status": "ok",
+    "outcome": "completed"
   },
   {
     "case_id": "web3bugs_62_H_08",
@@ -165,7 +448,18 @@
     "detected": false,
     "detected_patterns": [],
     "time": 174.07263827323914,
-    "status": "ok"
+    "status": "ok",
+    "outcome": "completed",
+    "patched": false
+  },
+  {
+    "case_id": "web3bugs_65_H_01",
+    "tool": "numscout",
+    "detected": false,
+    "detected_patterns": [],
+    "time": 1200.438749551773,
+    "status": "ok",
+    "outcome": "completed"
   },
   {
     "case_id": "web3bugs_70_H_10",
@@ -173,6 +467,28 @@
     "detected": false,
     "detected_patterns": [],
     "time": 30.66473889350891,
-    "status": "ok"
+    "status": "ok",
+    "outcome": "completed",
+    "patched": false
+  },
+  {
+    "case_id": "web3bugs_83_H_01",
+    "tool": "numscout",
+    "detected": true,
+    "detected_patterns": [
+      "operator_order_issue"
+    ],
+    "time": 1200.8665716648102,
+    "status": "ok",
+    "outcome": "completed"
+  },
+  {
+    "case_id": "web3bugs_192_H_01",
+    "tool": "numscout",
+    "detected": false,
+    "detected_patterns": [],
+    "time": 35.855304479599,
+    "status": "ok",
+    "outcome": "completed"
   }
 ]

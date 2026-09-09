@@ -1,291 +1,62 @@
 [
   {
-    "case_id": "numscout_WANGMI",
-    "tool": "gptscan",
-    "detected": true,
-    "detected_patterns": [
-      "no-slippage-limit-check"
-    ],
-    "time": 52.317166328430176,
-    "status": "ok"
-  },
-  {
-    "case_id": "numscout_Nokon",
+    "case_id": "web3bugs_35_H_12",
     "tool": "gptscan",
     "detected": false,
     "detected_patterns": [],
-    "time": 27.698457956314087,
-    "status": "ok"
+    "time": 1201.788147687912,
+    "status": "timeout",
+    "outcome": "timeout",
+    "tail": "│                 assembly {                                                  │\n│                     result := add(result, 0x04)                             │\n│                 }                                                           │\n│                 revert(abi.decode(result, (string)));                       │\n│             }                                                               │\n│             results = result;                                               │\n│         }                                                                   │\n│     }                                                                       │\n└─────────────────────────────────────────────────────────────────────────────┘\n┌───────────────────────────────── Response ──────────────────────────────────┐"
   },
   {
-    "case_id": "numscout_SwordCrowdsale",
+    "case_id": "web3bugs_29_H_11",
     "tool": "gptscan",
     "detected": false,
     "detected_patterns": [],
-    "time": 2.1013572216033936,
-    "status": "ok"
+    "time": 1200.0859949588776,
+    "status": "timeout",
+    "outcome": "timeout",
+    "tail": "                             VariableC: msg.value\n         first_deposit_check\n┌──────────┬────────────────────────┐\n│ Argument │ Value                  │\n├──────────┼────────────────────────┤\n│ arg[0]   │ IPool(pool).mint(data) │\n│ arg[1]   │ msg.value              │\n│ arg[2]   │ liquidity              │\n└──────────┴────────────────────────┘\n┌───────────────────────────────── Response ──────────────────────────────────┐"
   },
   {
-    "case_id": "numscout_BoostToken_operator",
+    "case_id": "web3bugs_35_H_10",
     "tool": "gptscan",
     "detected": false,
     "detected_patterns": [],
-    "time": 83.7927815914154,
-    "status": "ok"
+    "time": 1200.9789698123932,
+    "status": "timeout",
+    "outcome": "timeout",
+    "tail": "│         totalSupply += amount;                                              │\n│         // @dev This is safe from overflow - the sum of all user            │\n│         // balances can't exceed 'type(uint256).max'.                       │\n│         unchecked {                                                         │\n│             balanceOf += amount;                                            │\n│         }                                                                   │\n│         emit Transfer(address(0), recipient, amount);                       │\n│     }                                                                       │\n└─────────────────────────────────────────────────────────────────────────────┘\n┌───────────────────────────────── Response ──────────────────────────────────┐"
   },
   {
-    "case_id": "numscout_BoostToken_indivisible",
+    "case_id": "web3bugs_29_H_08",
     "tool": "gptscan",
     "detected": false,
     "detected_patterns": [],
-    "time": 80.08191680908203,
-    "status": "ok"
+    "time": 1201.324128627777,
+    "status": "timeout",
+    "outcome": "timeout",
+    "tail": "│ }                                                                           │\n└─────────────────────────────────────────────────────────────────────────────┘\n     find_data_dependency\n┌──────────┬─────────────────┐\n│ Argument │ Value           │\n├──────────┼─────────────────┤\n│ arg[0]   │ tokenOutBalance │\n│ arg[1]   │ amountOut       │\n└──────────┴─────────────────┘\n┌───────────────────────────────── Response ──────────────────────────────────┐"
   },
   {
-    "case_id": "numscout_HIT",
+    "case_id": "web3bugs_35_H_08",
     "tool": "gptscan",
     "detected": false,
     "detected_patterns": [],
-    "time": 10.176006317138672,
-    "status": "ok"
+    "time": 1201.0690536499023,
+    "status": "timeout",
+    "outcome": "timeout",
+    "tail": "│         uint256 tokenOutRatio = _pow(poolRatio, _div(BASE,                  │\n│ normalizedWeight));                                                         │\n│         uint256 newBalanceOut = _mul(tokenOutRatio, tokenOutBalance);       │\n│         uint256 tokenAmountOutBeforeSwapFee = tokenOutBalance -             │\n│ newBalanceOut;                                                              │\n│         uint256 zaz = (BASE - normalizedWeight) * _swapFee;                 │\n│         amountOut = _mul(tokenAmountOutBeforeSwapFee, (BASE - zaz));        │\n│     }                                                                       │\n└─────────────────────────────────────────────────────────────────────────────┘\n┌───────────────────────────────── Response ──────────────────────────────────┐"
   },
   {
-    "case_id": "web3bugs_45_H_01",
-    "tool": "gptscan",
-    "detected": true,
-    "detected_patterns": [
-      "wrong-order-interest",
-      "price-manipulation",
-      "price-manipulation",
-      "price-manipulation"
-    ],
-    "time": 342.7648675441742,
-    "status": "ok"
-  },
-  {
-    "case_id": "web3bugs_101_H_01",
-    "tool": "gptscan",
-    "detected": true,
-    "detected_patterns": [
-      "price-manipulation",
-      "price-manipulation",
-      "price-manipulation",
-      "price-manipulation",
-      "price-manipulation",
-      "price-manipulation",
-      "price-manipulation",
-      "price-manipulation",
-      "price-manipulation",
-      "unauthorized-transfer",
-      "unauthorized-transfer",
-      "price-manipulation",
-      "price-manipulation",
-      "price-manipulation"
-    ],
-    "time": 813.9477324485779,
-    "status": "ok"
-  },
-  {
-    "case_id": "web3bugs_47_H_02",
+    "case_id": "web3bugs_35_H_11",
     "tool": "gptscan",
     "detected": false,
     "detected_patterns": [],
-    "time": 17.641505241394043,
-    "status": "ok"
-  },
-  {
-    "case_id": "web3bugs_78_H_02",
-    "tool": "gptscan",
-    "detected": true,
-    "detected_patterns": [
-      "price-manipulation",
-      "approval-not-clear",
-      "price-manipulation",
-      "price-manipulation",
-      "approval-not-clear",
-      "approval-not-clear",
-      "price-manipulation",
-      "price-manipulation",
-      "price-manipulation",
-      "price-manipulation",
-      "no-slippage-limit-check",
-      "price-manipulation",
-      "price-manipulation",
-      "price-manipulation",
-      "price-manipulation",
-      "price-manipulation"
-    ],
-    "time": 579.497908115387,
-    "status": "ok"
-  },
-  {
-    "case_id": "web3bugs_5_H_07",
-    "tool": "gptscan",
-    "detected": true,
-    "detected_patterns": [
-      "no-slippage-limit-check",
-      "no-slippage-limit-check",
-      "price-manipulation",
-      "price-manipulation",
-      "price-manipulation",
-      "no-slippage-limit-check",
-      "no-slippage-limit-check",
-      "price-manipulation",
-      "price-manipulation",
-      "price-manipulation",
-      "price-manipulation",
-      "price-manipulation"
-    ],
-    "time": 526.0951361656189,
-    "status": "ok"
-  },
-  {
-    "case_id": "web3bugs_5_H_08",
-    "tool": "gptscan",
-    "detected": true,
-    "detected_patterns": [
-      "insecure-vote-calculation",
-      "insecure-vote-calculation",
-      "no-slippage-limit-check",
-      "no-slippage-limit-check",
-      "price-manipulation",
-      "no-slippage-limit-check",
-      "price-manipulation",
-      "price-manipulation",
-      "no-slippage-limit-check",
-      "no-slippage-limit-check",
-      "price-manipulation",
-      "price-manipulation",
-      "price-manipulation",
-      "price-manipulation",
-      "price-manipulation",
-      "price-manipulation"
-    ],
-    "time": 511.87145614624023,
-    "status": "ok"
-  },
-  {
-    "case_id": "web3bugs_5_H_12",
-    "tool": "gptscan",
-    "detected": true,
-    "detected_patterns": [
-      "insecure-vote-calculation",
-      "no-slippage-limit-check",
-      "no-slippage-limit-check",
-      "price-manipulation",
-      "price-manipulation",
-      "price-manipulation",
-      "no-slippage-limit-check",
-      "no-slippage-limit-check",
-      "price-manipulation",
-      "price-manipulation",
-      "price-manipulation",
-      "wrong-order-interest",
-      "price-manipulation",
-      "price-manipulation"
-    ],
-    "time": 503.7627286911011,
-    "status": "ok"
-  },
-  {
-    "case_id": "web3bugs_51_H_02",
-    "tool": "gptscan",
-    "detected": true,
-    "detected_patterns": [
-      "price-manipulation",
-      "price-manipulation",
-      "price-manipulation",
-      "no-slippage-limit-check"
-    ],
-    "time": 130.38708901405334,
-    "status": "ok"
-  },
-  {
-    "case_id": "web3bugs_56_H_02",
-    "tool": "gptscan",
-    "detected": true,
-    "detected_patterns": [
-      "price-manipulation",
-      "price-manipulation",
-      "price-manipulation",
-      "price-manipulation",
-      "price-manipulation"
-    ],
-    "time": 456.78782987594604,
-    "status": "ok"
-  },
-  {
-    "case_id": "web3bugs_58_H_02",
-    "tool": "gptscan",
-    "detected": true,
-    "detected_patterns": [
-      "price-manipulation",
-      "price-manipulation",
-      "price-manipulation",
-      "price-manipulation",
-      "price-manipulation",
-      "price-manipulation",
-      "price-manipulation",
-      "price-manipulation",
-      "price-manipulation",
-      "price-manipulation"
-    ],
-    "time": 302.59604692459106,
-    "status": "ok"
-  },
-  {
-    "case_id": "web3bugs_60_H_01",
-    "tool": "gptscan",
-    "detected": false,
-    "detected_patterns": [],
-    "time": 17.654462337493896,
-    "status": "ok"
-  },
-  {
-    "case_id": "web3bugs_77_H_01",
-    "tool": "gptscan",
-    "detected": false,
-    "detected_patterns": [],
-    "time": 169.6731400489807,
-    "status": "ok"
-  },
-  {
-    "case_id": "web3bugs_62_H_08",
-    "tool": "gptscan",
-    "detected": false,
-    "detected_patterns": [],
-    "time": 87.19073987007141,
-    "status": "ok"
-  },
-  {
-    "case_id": "web3bugs_70_H_10",
-    "tool": "gptscan",
-    "detected": true,
-    "detected_patterns": [
-      "first-deposit",
-      "front-running",
-      "first-deposit",
-      "price-manipulation",
-      "no-slippage-limit-check",
-      "no-slippage-limit-check",
-      "price-manipulation",
-      "no-slippage-limit-check",
-      "no-slippage-limit-check",
-      "price-manipulation",
-      "no-slippage-limit-check",
-      "price-manipulation",
-      "no-slippage-limit-check",
-      "no-slippage-limit-check",
-      "no-slippage-limit-check",
-      "price-manipulation",
-      "price-manipulation",
-      "price-manipulation",
-      "no-slippage-limit-check",
-      "no-slippage-limit-check",
-      "price-manipulation",
-      "first-deposit"
-    ],
-    "time": 470.11970806121826,
-    "status": "ok"
+    "time": 1201.690437078476,
+    "status": "timeout",
+    "outcome": "timeout",
+    "tail": "│         uint256 tokenOutRatio = _pow(poolRatio, _div(BASE,                  │\n│ normalizedWeight));                                                         │\n│         uint256 newBalanceOut = _mul(tokenOutRatio, tokenOutBalance);       │\n│         uint256 tokenAmountOutBeforeSwapFee = tokenOutBalance -             │\n│ newBalanceOut;                                                              │\n│         uint256 zaz = (BASE - normalizedWeight) * _swapFee;                 │\n│         amountOut = _mul(tokenAmountOutBeforeSwapFee, (BASE - zaz));        │\n│     }                                                                       │\n└─────────────────────────────────────────────────────────────────────────────┘\n┌───────────────────────────────── Response ──────────────────────────────────┐"
   }
 ]

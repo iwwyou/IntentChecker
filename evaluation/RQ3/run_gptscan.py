@@ -85,7 +85,28 @@ NPX = _which("npx")
 CASE_MAPPING = SCRIPT_DIR / "case_mapping.csv"
 OUTPUT_DIR = SCRIPT_DIR / "outputs" / "gptscan"
 WORK_DIR = SCRIPT_DIR / "workdir_gptscan"
-TIMEOUT = 1800  # seconds per case
+TIMEOUT = 2400  # seconds per case
+# 29_H_11/29_H_08/35_H_08/35_H_10/35_H_11/35_H_12 (large multi-file trident
+# pool contracts) succeeded once at the old 1200s cap but then timed out on
+# both later runs, stuck mid-LLM-call per the collected tail -- these need
+# more wall-clock headroom than smaller single-file cases, not a code fix.
+
+# Buckets a raw per-case status string into one of four outcomes for RQ3
+# reporting: a timeout or a tool-side "unsupported" limitation (can't
+# compile/link/flatten the input) is NOT a detection failure, so latency
+# and detection-coverage numbers should only be computed over "completed"
+# runs -- see rq3_comparison.py.
+_UNSUPPORTED_STATUSES = {"solc_missing", "file_not_found"}
+
+
+def _classify_outcome(status: str) -> str:
+    if status == "ok":
+        return "completed"
+    if status == "timeout":
+        return "timeout"
+    if status in _UNSUPPORTED_STATUSES:
+        return "unsupported"
+    return "failed"
 
 
 def _find_solc_binary(version: str) -> Path | None:
@@ -193,6 +214,13 @@ def compile_hardhat(project_root: str) -> bool:
             capture_output=True, timeout=180, env=env, shell=IS_WINDOWS
         )
         if result.returncode != 0:
+            # hardhat's own exit code also covers optional post-compile steps
+            # (e.g. TypeChain typings generation) that can crash even after
+            # solc itself has already succeeded and written artifacts/. Since
+            # we only need the compiled artifacts (never the TS typings),
+            # check for those directly rather than trusting the exit code.
+            if artifacts_dir.exists() and any(artifacts_dir.rglob("*.json")):
+                return True
             stderr = result.stderr.decode("utf-8", errors="replace")[-300:]
             print(f"  [WARN] hardhat compile error: {stderr.strip()}")
         return result.returncode == 0
@@ -213,12 +241,19 @@ def run_gptscan(source_dir: str, output_file: str, api_key: str) -> dict:
     env["PATH"] = venv_bin + os.pathsep + env.get("PATH", "")
 
     start = time.time()
+    # Write to a temp path and rename into place only on success, so a
+    # Ctrl-C or crash mid-run never leaves a partial file that the
+    # skip-if-exists resume check would mistake for a completed case.
+    tmp_output_file = output_file + ".tmp"
+    if Path(tmp_output_file).exists():
+        Path(tmp_output_file).unlink()
+
     # Stream subprocess output line-by-line so GPTScan's internal progress is visible
     try:
         proc = subprocess.Popen(
             [str(GPTSCAN_VENV_PYTHON), "-u", "main.py",
              "-s", source_dir,
-             "-o", output_file,
+             "-o", tmp_output_file,
              "-k", api_key],
             cwd=str(GPTSCAN_SRC),
             stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
@@ -278,7 +313,8 @@ def run_gptscan(source_dir: str, output_file: str, api_key: str) -> dict:
                     except subprocess.TimeoutExpired:
                         proc.kill()
                     elapsed = time.time() - start
-                    return {"error": "timeout", "time": elapsed}
+                    tail = "\n".join(collected_lines[-10:])
+                    return {"error": "timeout", "time": elapsed, "tail": tail}
                 time.sleep(0.1)
                 continue
             line = line.rstrip()
@@ -301,7 +337,8 @@ def run_gptscan(source_dir: str, output_file: str, api_key: str) -> dict:
                 except subprocess.TimeoutExpired:
                     proc.kill()
                 elapsed = time.time() - start
-                return {"error": "timeout", "time": elapsed}
+                tail = "\n".join(collected_lines[-10:])
+                return {"error": "timeout", "time": elapsed, "tail": tail}
         proc.wait()
     except Exception as e:
         proc.kill()
@@ -310,10 +347,19 @@ def run_gptscan(source_dir: str, output_file: str, api_key: str) -> dict:
 
     elapsed = time.time() - start
 
-    if Path(output_file).exists():
-        with open(output_file, encoding="utf-8") as f:
+    if Path(tmp_output_file).exists():
+        with open(tmp_output_file, encoding="utf-8") as f:
             data = json.load(f)
         data["_elapsed_wall"] = elapsed
+        with open(tmp_output_file, "w", encoding="utf-8") as f:
+            json.dump(data, f, indent=2, ensure_ascii=False)
+        os.replace(tmp_output_file, output_file)
+        # GPTScan also writes a "<-o path>.metadata.json" sidecar (used_time /
+        # cost stats, read by rq3_comparison.py) next to whatever -o path it
+        # was given -- since that was the .tmp path, rename its sidecar too.
+        tmp_metadata = tmp_output_file + ".metadata.json"
+        if Path(tmp_metadata).exists():
+            os.replace(tmp_metadata, output_file + ".metadata.json")
         return data
     else:
         tail = "\n".join(collected_lines[-10:])
@@ -362,7 +408,10 @@ def main():
         default=None,
     )
     parser.add_argument("--run", help="Run name (output subdirectory)", default="run1")
-    parser.add_argument("--annotated-only", action="store_true", help="Run only 20 annotated cases")
+    parser.add_argument("--annotated-only", action="store_true", help="Run only the 48 expressible/annotated cases")
+    parser.add_argument("--eligible", action="store_true",
+                         help="Run all 74 eligible cases (status in annotated + not_detectable) -- "
+                              "independent of IntentChecker's own Expressible/Violated outcome")
     args = parser.parse_args()
 
     args.key = _resolve_api_key(args.key)
@@ -379,12 +428,35 @@ def main():
         cases = [c for c in cases if c["case_id"] == args.case]
     elif args.annotated_only:
         cases = [c for c in cases if c["status"] == "annotated"]
+    elif args.eligible:
+        cases = [c for c in cases if c["status"] in ("annotated", "not_detectable")]
     elif args.source != "all":
         cases = [c for c in cases if c["source"] == args.source]
 
     # Group web3bugs cases by contest to avoid redundant compilation
     compiled_projects = set()
     results_summary = []
+    # Defined up front (not just inside the loop) so the final print below
+    # doesn't crash with UnboundLocalError when every case is already cached
+    # and the loop body never runs (e.g. run1 was fully completed earlier).
+    summary_file = output_dir / "summary.json"
+
+    def _entry_from_json(cid, json_path):
+        """Rebuild a summary entry from an existing result JSON so resuming a
+        run (skipping already-completed cases) doesn't shrink summary.json
+        down to only the cases actually processed in *this* invocation."""
+        try:
+            with open(json_path, encoding="utf-8") as f:
+                data = json.load(f)
+            findings = data.get("results", []) if isinstance(data, dict) else []
+            patterns = [f.get("code", "unknown") for f in findings] if isinstance(findings, list) else []
+            return {"case_id": cid, "tool": "gptscan", "detected": len(patterns) > 0,
+                    "detected_patterns": patterns, "time": data.get("_elapsed_wall", 0),
+                    "status": "ok", "outcome": "completed"}
+        except Exception as e:
+            return {"case_id": cid, "tool": "gptscan", "detected": False,
+                    "detected_patterns": [], "time": 0,
+                    "status": f"json_read_error: {e}", "outcome": "failed"}
 
     for case in cases:
         cid = case["case_id"]
@@ -395,6 +467,7 @@ def main():
 
         if Path(output_file).exists():
             print(f"[SKIP] {cid} — already has result")
+            results_summary.append(_entry_from_json(cid, output_file))
             continue
 
         import datetime
@@ -402,7 +475,9 @@ def main():
 
         print(f"  [1/4] Switching solc to {solc_ver}...")
         if not switch_solc(solc_ver):
-            results_summary.append({"case_id": cid, "result": "solc_missing"})
+            results_summary.append({"case_id": cid, "tool": "gptscan", "detected": False,
+                                     "detected_patterns": [], "time": 0,
+                                     "status": "solc_missing", "outcome": _classify_outcome("solc_missing")})
             continue
 
         if source == "numscout":
@@ -411,7 +486,9 @@ def main():
             sol_file = PROJECT_ROOT / case["target_sol_file"]
             if not sol_file.exists():
                 print(f"  [ERROR] File not found: {sol_file}")
-                results_summary.append({"case_id": cid, "result": "file_not_found"})
+                results_summary.append({"case_id": cid, "tool": "gptscan", "detected": False,
+                                         "detected_patterns": [], "time": 0,
+                                         "status": "file_not_found", "outcome": _classify_outcome("file_not_found")})
                 continue
             case_dir = WORK_DIR / cid
             case_dir.mkdir(parents=True, exist_ok=True)
@@ -440,8 +517,10 @@ def main():
         if "error" in data:
             t = data.get("time", 0)
             print(f"  [ERROR] {data['error']} ({t:.1f}s)")
+            status = data["error"]
             entry = {"case_id": cid, "tool": "gptscan", "detected": False,
-                     "detected_patterns": [], "time": t, "status": data["error"]}
+                     "detected_patterns": [], "time": t, "status": status,
+                     "outcome": _classify_outcome(status), "tail": data.get("tail")}
         else:
             findings = data.get("results", [])
             patterns = [f.get("code", "unknown") for f in findings] if isinstance(findings, list) else []
@@ -449,14 +528,18 @@ def main():
             t = data.get("_elapsed_wall", 0)
             print(f"  [{'DETECTED' if detected else 'NONE'}] patterns={patterns} time={t:.1f}s")
             entry = {"case_id": cid, "tool": "gptscan", "detected": detected,
-                     "detected_patterns": patterns, "time": t, "status": "ok"}
+                     "detected_patterns": patterns, "time": t, "status": "ok",
+                     "outcome": "completed"}
 
         results_summary.append(entry)
 
-        # Write summary after each case (incremental save)
+        # Write summary after each case (incremental save). Atomic (temp +
+        # replace) so a Ctrl-C mid-write never corrupts the resume record.
         summary_file = output_dir / "summary.json"
-        with open(summary_file, "w", encoding="utf-8") as f:
+        tmp_summary = str(summary_file) + ".tmp"
+        with open(tmp_summary, "w", encoding="utf-8") as f:
             json.dump(results_summary, f, indent=2, ensure_ascii=False)
+        os.replace(tmp_summary, summary_file)
 
     print(f"\nDone. {len(results_summary)} cases processed.")
     print(f"Summary: {summary_file}")

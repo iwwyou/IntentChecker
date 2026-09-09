@@ -1,0 +1,41 @@
+{
+  "version": "1.1.0",
+  "success": true,
+  "message": null,
+  "results": [
+    {
+      "code": "first-deposit",
+      "severity": "HIGH",
+      "title": "MWE-204: Unsafe First Deposit",
+      "description": "First depositor can break minting of shares or drain the liquidity of all users.",
+      "recommendation": "When totalSupply() == 0, send the first min liquidity LP tokens to the zero address to enable share dilution.",
+      "affectedFiles": [
+        {
+          "filePath": "C:\\Users\\isjeon\\Web3Bugs\\contracts\\65\\contracts\\contracts\\Basket.sol",
+          "range": {
+            "start": {
+              "line": 133
+            },
+            "end": {
+              "line": 153
+            }
+          },
+          "highlights": []
+        },
+        {
+          "filePath": "C:\\Users\\isjeon\\Web3Bugs\\contracts\\65\\contracts\\contracts\\Basket.sol",
+          "range": {
+            "start": {
+              "line": 91
+            },
+            "end": {
+              "line": 106
+            }
+          },
+          "highlights": []
+        }
+      ]
+    }
+  ],
+  "_elapsed_wall": 54.636000633239746
+}

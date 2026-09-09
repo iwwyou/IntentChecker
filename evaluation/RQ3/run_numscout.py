@@ -75,7 +75,25 @@ NPX = _which("npx")
 CASE_MAPPING = SCRIPT_DIR / "case_mapping.csv"
 OUTPUT_DIR = SCRIPT_DIR / "outputs" / "numscout"
 WORK_DIR = SCRIPT_DIR / "workdir_numscout"
-GLOBAL_TIMEOUT = 1800  # seconds
+GLOBAL_TIMEOUT = 1200  # seconds
+
+# Buckets a raw per-case status string into one of four outcomes for RQ3
+# reporting: a timeout or a tool-side "unsupported" limitation (can't
+# compile/link/flatten the input) is NOT a detection failure, so latency
+# and detection-coverage numbers should only be computed over "completed"
+# runs -- see rq3_comparison.py.
+_UNSUPPORTED_STATUSES = {"solc_missing", "file_not_found", "flatten_failed",
+                          "compile_error", "external_library_linking"}
+
+
+def _classify_outcome(status: str) -> str:
+    if status in ("ok", "ok_patched"):
+        return "completed"
+    if status == "timeout":
+        return "timeout"
+    if status in _UNSUPPORTED_STATUSES:
+        return "unsupported"
+    return "failed"
 
 
 def _find_solc_binary(version: str) -> Path | None:
@@ -159,8 +177,70 @@ def switch_solc(version: str):
     return True
 
 
-def flatten_sol(contest_number: str, project_root: str, target_sol: str, solc_version: str) -> str:
-    """Flatten a multi-file Solidity project into a single .sol file."""
+def _run_killable(cmd, cwd, timeout, env):
+    """subprocess.run() with a timeout that actually kills the process tree.
+
+    On Windows, ``shell=True`` makes Python spawn cmd.exe, which in turn
+    spawns npx.cmd -> node.exe. subprocess's own timeout handling only kills
+    the immediate cmd.exe child; the node.exe grandchild is left running and
+    keeps the stdout/stderr pipes open, so the follow-up ``communicate()``
+    call (retried without a timeout) blocks forever instead of returning
+    once the 180s timeout fires. Killing the whole tree by PID via
+    ``taskkill /T`` (Windows) avoids that hang.
+    """
+    proc = subprocess.Popen(
+        cmd, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+        env=env, shell=True,
+    )
+    try:
+        stdout, stderr = proc.communicate(timeout=timeout)
+        return subprocess.CompletedProcess(cmd, proc.returncode, stdout, stderr)
+    except subprocess.TimeoutExpired:
+        if IS_WINDOWS:
+            subprocess.run(["taskkill", "/F", "/T", "/PID", str(proc.pid)],
+                            capture_output=True)
+        else:
+            import signal
+            try:
+                os.killpg(os.getpgid(proc.pid), signal.SIGKILL)
+            except Exception:
+                proc.kill()
+        stdout, stderr = proc.communicate()  # pipes now closed; returns immediately
+        return subprocess.CompletedProcess(cmd, -1, stdout, stderr)
+
+
+def _downgrade_natspec(content: str) -> str:
+    """Turn NatSpec doc-comment markers into plain comments.
+
+    solc's CLI (unlike hardhat's default compile step) parses and validates
+    every ``///`` / ``/**`` doc comment regardless of whether NatSpec output
+    is requested, and rejects real-world files whose doc comments are
+    slightly malformed (e.g. a ``@dev`` tag on a struct field, or a
+    ``@return`` tag whose name doesn't match the actual return parameter --
+    both observed on this benchmark's own flattened files even though the
+    project compiles cleanly under hardhat). Downgrading ``///`` to ``//``
+    and ``/**`` to ``/*`` keeps the comment (and all real code) intact while
+    turning off NatSpec validation entirely.
+    """
+    content = content.replace("/**", "/*")
+    lines = content.splitlines(keepends=True)
+    return "".join(l.replace("///", "//", 1) if l.lstrip().startswith("///") else l for l in lines)
+
+
+def flatten_sol(contest_number: str, project_root: str, target_sol: str, solc_version: str,
+                 cid: str) -> str:
+    """Flatten a multi-file Solidity project into a single .sol file.
+
+    ``cid`` (the RQ3 case_id) keys every intermediate file this function writes.
+    Several distinct cases target the very same source file (e.g. the three
+    ConcentratedLiquidityPool mint/burn cases, or an ``annotated`` case and its
+    ``not_detectable`` sibling that share a contract like 29/trident's
+    HybridPool) -- keying by ``Path(target_sol).stem``/basename alone let a
+    later case's flatten silently reuse or race with an earlier case's leftover
+    file in the shared WORK_DIR, which reproduced as a case that passed on one
+    run but hit a spurious ``compile_error`` on a later run once its same-file
+    sibling had also been processed.
+    """
     web3bugs_project = WEB3BUGS_DIR / project_root
     # Derive relative path of target .sol within the project
     # target_sol format: "45/contracts/market/UToken.sol"
@@ -173,7 +253,7 @@ def flatten_sol(contest_number: str, project_root: str, target_sol: str, solc_ve
     else:
         rel_sol = target_sol
 
-    flat_file = WORK_DIR / f"{Path(target_sol).stem}_flat.sol"
+    flat_file = WORK_DIR / f"{cid}_{Path(target_sol).stem}_flat.sol"
 
     env = os.environ.copy()
     dummy_vars = {
@@ -211,10 +291,14 @@ def flatten_sol(contest_number: str, project_root: str, target_sol: str, solc_ve
             out.append(l)
         text = "".join(out)
 
-        # Dedupe top-level contract/library/interface/abstract contract definitions
-        # by tracking brace depth and removing repeat blocks with the same name+kind.
+        # Dedupe top-level contract/library/interface/abstract contract/struct/enum
+        # definitions by tracking brace depth and removing repeat blocks with the
+        # same name+kind. File-level structs/enums (declared outside any contract,
+        # e.g. a shared type imported by multiple merged files) hit real duplicate-
+        # declaration compile errors from sol-merger's cyclic-dependency fallback
+        # just like contracts/libraries do, so they need the same treatment.
         decl_re = re.compile(
-            r'^(abstract\s+contract|contract|library|interface)\s+(\w+)',
+            r'^(abstract\s+contract|contract|library|interface|struct|enum)\s+(\w+)',
             re.MULTILINE,
         )
         seen_decls = set()
@@ -256,14 +340,13 @@ def flatten_sol(contest_number: str, project_root: str, target_sol: str, solc_ve
 
     # Try hardhat flatten first
     try:
-        result = subprocess.run(
+        result = _run_killable(
             [NPX, "hardhat", "flatten", rel_sol],
-            cwd=str(web3bugs_project),
-            capture_output=True, timeout=180, env=env, shell=True
+            cwd=str(web3bugs_project), timeout=180, env=env,
         )
         if result.returncode == 0 and len(result.stdout) > 100:
             content = result.stdout.decode("utf-8", errors="replace")
-            flat_file.write_text(_dedupe(content), encoding="utf-8")
+            flat_file.write_text(_downgrade_natspec(_dedupe(content)), encoding="utf-8")
             return str(flat_file)
         stderr = result.stderr.decode("utf-8", errors="replace")
         if "HH603" in stderr or "circular" in stderr.lower():
@@ -279,15 +362,16 @@ def flatten_sol(contest_number: str, project_root: str, target_sol: str, solc_ve
         if not target_path.exists():
             print(f"  [ERROR] target file not found: {target_path}")
             return None
-        result = subprocess.run(
+        result = _run_killable(
             [NPX, "sol-merger", str(target_path), str(WORK_DIR)],
-            capture_output=True, timeout=180, env=env, shell=True
+            cwd=None, timeout=180, env=env,
         )
-        # sol-merger writes to {outputDir}/{basename}
+        # sol-merger writes to {outputDir}/{basename}; rename immediately below
+        # so a same-basename sibling case can't stomp on it before we read it.
         merged_file = WORK_DIR / Path(rel_sol).name
         if merged_file.exists() and merged_file.stat().st_size > 100:
             content = merged_file.read_text(encoding="utf-8")
-            flat_file.write_text(_dedupe(content), encoding="utf-8")
+            flat_file.write_text(_downgrade_natspec(_dedupe(content)), encoding="utf-8")
             if merged_file != flat_file:
                 merged_file.unlink()
             print(f"  [OK] sol-merger produced {flat_file.name}")
@@ -329,9 +413,17 @@ def _invoke_numscout(work: Path, sol_basename: str, contract_name: str,
         return None, time.time() - start, True
 
 
-def run_numscout(sol_file: str, contract_name: str, solc_version: str, output_file: str) -> dict:
-    """Run NumScout on a single .sol file. On timeout, retry with tight path limits."""
-    work = WORK_DIR / f"run_{contract_name}"
+def run_numscout(sol_file: str, contract_name: str, solc_version: str, output_file: str,
+                  cid: str) -> dict:
+    """Run NumScout on a single .sol file. On timeout, retry with tight path limits.
+
+    The work dir is keyed by ``cid``, not ``contract_name`` -- multiple cases can
+    target the same contract (e.g. mint vs. burn on ConcentratedLiquidityPool, or
+    an annotated case and its not_detectable sibling on the same file), and a
+    shared ``run_{contract_name}`` dir let one case's leftover NumScout artifacts
+    (bytecode/analysis cache) interfere with a same-contract case run afterward.
+    """
+    work = WORK_DIR / f"run_{cid}"
     work.mkdir(parents=True, exist_ok=True)
 
     # Copy sol file to work dir (NumScout needs to run from sol file's directory)
@@ -346,7 +438,12 @@ def run_numscout(sol_file: str, contract_name: str, solc_version: str, output_fi
         data["_elapsed_wall"] = elapsed
         if tag:
             data["_run_tag"] = tag
-        shutil.copy2(result_file, output_file)
+        # Copy to a temp name first, then atomically rename into place, so a
+        # Ctrl-C mid-copy never leaves a partial file that the skip-if-exists
+        # resume check would mistake for a completed case.
+        tmp_output_file = str(output_file) + ".tmp"
+        shutil.copy2(result_file, tmp_output_file)
+        os.replace(tmp_output_file, output_file)
         return data
 
     # Attempt 1: default settings
@@ -386,7 +483,10 @@ def main():
     parser.add_argument("--case", help="Run single case by ID")
     parser.add_argument("--source", choices=["numscout", "web3bugs", "all"], default="all")
     parser.add_argument("--run", help="Run name (output subdirectory)", default="run1")
-    parser.add_argument("--annotated-only", action="store_true", help="Run only 20 annotated cases")
+    parser.add_argument("--annotated-only", action="store_true", help="Run only the 48 expressible/annotated cases")
+    parser.add_argument("--eligible", action="store_true",
+                         help="Run all 74 eligible cases (status in annotated + not_detectable) -- "
+                              "independent of IntentChecker's own Expressible/Violated outcome")
     args = parser.parse_args()
 
     output_dir = SCRIPT_DIR / "outputs" / "numscout" / args.run
@@ -401,10 +501,16 @@ def main():
         cases = [c for c in cases if c["case_id"] == args.case]
     elif args.annotated_only:
         cases = [c for c in cases if c["status"] == "annotated"]
+    elif args.eligible:
+        cases = [c for c in cases if c["status"] in ("annotated", "not_detectable")]
     elif args.source != "all":
         cases = [c for c in cases if c["source"] == args.source]
 
     results_summary = []
+    # Defined up front (not just inside the loop) so the final print below
+    # doesn't crash with UnboundLocalError when every case is already cached
+    # and the loop body never runs.
+    summary_file = output_dir / "summary.json"
 
     def _entry_from_json(cid, json_path, patched=False):
         """Build a summary entry from an existing result JSON."""
@@ -412,18 +518,19 @@ def main():
             with open(json_path, encoding="utf-8") as f:
                 data = json.load(f)
             defects = [k for k, v in data.get("bool_defect", {}).items() if v]
+            status = "ok_patched" if patched else "ok"
             return {
                 "case_id": cid, "tool": "numscout",
                 "detected": len(defects) > 0,
                 "detected_patterns": defects,
                 "time": float(data.get("time", 0)),
-                "status": "ok_patched" if patched else "ok",
+                "status": status, "outcome": _classify_outcome(status),
                 "patched": patched,
             }
         except Exception as e:
             return {"case_id": cid, "tool": "numscout", "detected": False,
                     "detected_patterns": [], "time": 0,
-                    "status": f"json_read_error: {e}"}
+                    "status": f"json_read_error: {e}", "outcome": "failed"}
 
     for case in cases:
         cid = case["case_id"]
@@ -445,47 +552,59 @@ def main():
         print(f"[RUN] {cid} (contract={contract}, solc={solc_ver})")
 
         if not switch_solc(solc_ver):
-            results_summary.append({"case_id": cid, "result": "solc_missing"})
+            results_summary.append({"case_id": cid, "tool": "numscout", "detected": False,
+                                     "detected_patterns": [], "time": 0,
+                                     "status": "solc_missing", "outcome": _classify_outcome("solc_missing")})
             continue
 
         if source == "numscout":
             sol_file = str(PROJECT_ROOT / case["target_sol_file"])
             if not Path(sol_file).exists():
                 print(f"  [ERROR] File not found: {sol_file}")
-                results_summary.append({"case_id": cid, "result": "file_not_found"})
+                results_summary.append({"case_id": cid, "tool": "numscout", "detected": False,
+                                         "detected_patterns": [], "time": 0,
+                                         "status": "file_not_found", "outcome": _classify_outcome("file_not_found")})
                 continue
         else:
             # Web3Bugs: need to flatten
             sol_file = flatten_sol(
                 case["contest_number"], case["project_root"],
-                case["target_sol_file"], solc_ver
+                case["target_sol_file"], solc_ver, cid
             )
             if not sol_file:
                 print(f"  [ERROR] Flatten failed for {cid}")
-                results_summary.append({"case_id": cid, "result": "flatten_failed"})
+                results_summary.append({"case_id": cid, "tool": "numscout", "detected": False,
+                                         "detected_patterns": [], "time": 0,
+                                         "status": "flatten_failed", "outcome": _classify_outcome("flatten_failed")})
                 continue
 
-        data = run_numscout(sol_file, contract, solc_ver, str(output_file))
+        data = run_numscout(sol_file, contract, solc_ver, str(output_file), cid)
 
         if "error" in data:
             t = data.get("time", 0)
             print(f"  [ERROR] {data['error']} ({t:.1f}s)")
+            status = data["error"]
             entry = {"case_id": cid, "tool": "numscout", "detected": False,
-                     "detected_patterns": [], "time": t, "status": data["error"]}
+                     "detected_patterns": [], "time": t, "status": status,
+                     "outcome": _classify_outcome(status), "stderr": data.get("stderr")}
         else:
             defects = [k for k, v in data.get("bool_defect", {}).items() if v]
             detected = len(defects) > 0
             t = float(data.get("time", 0))
             print(f"  [{'DETECTED' if detected else 'NONE'}] patterns={defects} time={t:.1f}s")
             entry = {"case_id": cid, "tool": "numscout", "detected": detected,
-                     "detected_patterns": defects, "time": t, "status": "ok"}
+                     "detected_patterns": defects, "time": t, "status": "ok",
+                     "outcome": "completed"}
 
         results_summary.append(entry)
 
-        # Write summary after each case (incremental save)
+        # Write summary after each case (incremental save). Atomic (temp +
+        # replace) so a Ctrl-C mid-write never corrupts the resume record.
         summary_file = output_dir / "summary.json"
-        with open(summary_file, "w", encoding="utf-8") as f:
+        tmp_summary = str(summary_file) + ".tmp"
+        with open(tmp_summary, "w", encoding="utf-8") as f:
             json.dump(results_summary, f, indent=2, ensure_ascii=False)
+        os.replace(tmp_summary, summary_file)
 
     print(f"\nDone. {len(results_summary)} cases processed.")
     print(f"Summary: {summary_file}")

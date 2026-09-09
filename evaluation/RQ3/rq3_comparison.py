@@ -193,6 +193,7 @@ def load_sctype(annotated_ids):
 
         detected_runs = []
         times = []
+        error_runs = 0
         for run_dir in SCTYPE_RUNS:
             summary_file = run_dir / "summary.json"
             if not summary_file.exists():
@@ -201,18 +202,29 @@ def load_sctype(annotated_ids):
                 run_data = json.load(f)
             for entry in run_data:
                 if entry["case_id"] == cid:
+                    # A run that errored/timed out is not a detection result --
+                    # counting it as "not detected" would silently masquerade
+                    # an execution failure as a genuine negative finding.
+                    if entry.get("outcome", "completed" if entry.get("status") == "ok" else "failed") != "completed":
+                        error_runs += 1
+                        break
                     detected_runs.append(entry.get("detected", False))
                     times.append(entry.get("time", 0))
                     break
 
+        if not detected_runs and error_runs:
+            print(f"  [WARN] ScType {cid}: {error_runs} run(s) all errored/timed out -- "
+                  f"no completed run to report a detection result for.")
+
         # Deterministic tool: all runs should agree, but use majority as safeguard
-        detected = any(detected_runs) if detected_runs else False
+        detected = any(detected_runs) if detected_runs else None
         avg_time = float(np.mean(times)) if times else None
         stdev_time = float(np.std(times, ddof=1)) if len(times) > 1 else None
 
         sc[cid] = {
             "detected": detected,
             "applicable": True,
+            "error_runs": error_runs,
             "times": times,
             "avg_time": avg_time,
             "stdev_time": stdev_time,
