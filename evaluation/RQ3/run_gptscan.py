@@ -85,11 +85,7 @@ NPX = _which("npx")
 CASE_MAPPING = SCRIPT_DIR / "case_mapping.csv"
 OUTPUT_DIR = SCRIPT_DIR / "outputs" / "gptscan"
 WORK_DIR = SCRIPT_DIR / "workdir_gptscan"
-TIMEOUT = 2400  # seconds per case
-# 29_H_11/29_H_08/35_H_08/35_H_10/35_H_11/35_H_12 (large multi-file trident
-# pool contracts) succeeded once at the old 1200s cap but then timed out on
-# both later runs, stuck mid-LLM-call per the collected tail -- these need
-# more wall-clock headroom than smaller single-file cases, not a code fix.
+TIMEOUT = 1200  # seconds per case
 
 # Buckets a raw per-case status string into one of four outcomes for RQ3
 # reporting: a timeout or a tool-side "unsupported" limitation (can't
@@ -441,6 +437,28 @@ def main():
     # and the loop body never runs (e.g. run1 was fully completed earlier).
     summary_file = output_dir / "summary.json"
 
+    # Merge into whatever summary.json already has, keyed by case_id, rather
+    # than clobbering it with only this invocation's `cases` subset -- a
+    # --case-filtered (or otherwise narrower) run must not truncate away
+    # every other case's already-recorded entry (this bit run_numscout.py
+    # for real: a --case test run wiped its summary.json down to 1 entry).
+    existing_summary = {}
+    if summary_file.exists():
+        try:
+            with open(summary_file, encoding="utf-8") as f:
+                existing_summary = {e["case_id"]: e for e in json.load(f)}
+        except (json.JSONDecodeError, KeyError):
+            existing_summary = {}
+
+    def _write_summary():
+        merged = dict(existing_summary)
+        for e in results_summary:
+            merged[e["case_id"]] = e
+        tmp_summary = str(summary_file) + ".tmp"
+        with open(tmp_summary, "w", encoding="utf-8") as f:
+            json.dump(list(merged.values()), f, indent=2, ensure_ascii=False)
+        os.replace(tmp_summary, summary_file)
+
     def _entry_from_json(cid, json_path):
         """Rebuild a summary entry from an existing result JSON so resuming a
         run (skipping already-completed cases) doesn't shrink summary.json
@@ -450,8 +468,22 @@ def main():
                 data = json.load(f)
             findings = data.get("results", []) if isinstance(data, dict) else []
             patterns = [f.get("code", "unknown") for f in findings] if isinstance(findings, list) else []
+            t = data.get("_elapsed_wall") if isinstance(data, dict) else None
+            if t is None:
+                # Older result files (written before this script started
+                # embedding "_elapsed_wall" into the result JSON itself) only
+                # have timing in GPTScan's own "<path>.metadata.json" sidecar
+                # ("used_time") -- same field rq3_comparison.py already reads.
+                meta_path = Path(str(json_path) + ".metadata.json")
+                if meta_path.exists():
+                    try:
+                        with open(meta_path, encoding="utf-8") as f:
+                            t = json.load(f).get("used_time")
+                    except (json.JSONDecodeError, OSError):
+                        t = None
+                t = t or 0
             return {"case_id": cid, "tool": "gptscan", "detected": len(patterns) > 0,
-                    "detected_patterns": patterns, "time": data.get("_elapsed_wall", 0),
+                    "detected_patterns": patterns, "time": t,
                     "status": "ok", "outcome": "completed"}
         except Exception as e:
             return {"case_id": cid, "tool": "gptscan", "detected": False,
@@ -533,13 +565,19 @@ def main():
 
         results_summary.append(entry)
 
-        # Write summary after each case (incremental save). Atomic (temp +
-        # replace) so a Ctrl-C mid-write never corrupts the resume record.
-        summary_file = output_dir / "summary.json"
-        tmp_summary = str(summary_file) + ".tmp"
-        with open(tmp_summary, "w", encoding="utf-8") as f:
-            json.dump(results_summary, f, indent=2, ensure_ascii=False)
-        os.replace(tmp_summary, summary_file)
+        # Write summary after each case (incremental save, merged with
+        # whatever summary.json already had). Atomic (temp + replace) so a
+        # Ctrl-C mid-write never corrupts the resume record.
+        _write_summary()
+
+    # Unconditional final write covering the complete merged results,
+    # including [SKIP]-only entries appended after the last actually-executed
+    # case in this invocation -- the loop body above only writes to disk when
+    # a case runs fresh (via `continue` on skip), so a run whose tail is all
+    # skips would otherwise leave summary.json stuck at whatever it held
+    # before this invocation started, even though every case's individual
+    # result file is present and correct.
+    _write_summary()
 
     print(f"\nDone. {len(results_summary)} cases processed.")
     print(f"Summary: {summary_file}")

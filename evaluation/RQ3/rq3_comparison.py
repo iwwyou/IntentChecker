@@ -36,11 +36,15 @@ PAPER_FIG_DIR = PROJECT_ROOT / "paper" / "figure"
 
 TOOLS = ["IntentChecker", "ScType", "GPTScan (strict)", "GPTScan (loose)", "NumScout"]
 
-# The 7 ScType-overlapping annotated cases
+# The 9 ScType-overlapping annotated cases (case_ids present in both
+# case_mapping.csv's "annotated" 48 and run_sctype.py's SCTYPE_CASES).
+# Previously missed 70_H_04/70_H_05 even though both already have completed
+# 3-run results in outputs/sctype/ -- run_sctype.py's SCTYPE_CASES has always
+# included them, this list just hadn't been kept in sync.
 SCTYPE_OVERLAP_CASES = {
     "web3bugs_5_H_07", "web3bugs_5_H_08", "web3bugs_47_H_02",
     "web3bugs_56_H_02", "web3bugs_60_H_01", "web3bugs_70_H_10",
-    "web3bugs_101_H_01",
+    "web3bugs_101_H_01", "web3bugs_70_H_04", "web3bugs_70_H_05",
 }
 
 # =====================================================================

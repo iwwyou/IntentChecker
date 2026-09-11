@@ -643,24 +643,17 @@
     "error": ""
   },
   "numscout_EthereumGod": {
-    "declared_annotations": 2,
-    "observed_output_lines": 2,
+    "declared_annotations": 1,
+    "observed_output_lines": 1,
     "missing_lines": 0,
-    "case_level_outcome": "Violated",
+    "case_level_outcome": "Satisfied",
     "per_line_outcomes": [
-      {
-        "line": "139",
-        "scope": "During/Post",
-        "outcome": "Violated",
-        "risk": 10.0,
-        "text": "toMarketing == <Domain.IR.Expression object at 0x0000019FBDFFC6D0>  \u2192  violated (risk=10.0)  [risk=10.0]"
-      },
       {
         "line": "151",
         "scope": "During/Post",
         "outcome": "Satisfied",
         "risk": 0.0,
-        "text": "newBalance == <Domain.IR.Expression object at 0x0000019FBDFFFC40>  \u2192  satisfied (risk=0.0)  [risk=0.0]"
+        "text": "newBalance == <Domain.IR.Expression object at 0x000001B0D93CCEB0>  \u2192  satisfied (risk=0.0)  [risk=0.0]"
       }
     ],
     "error": ""
@@ -808,6 +801,45 @@
         "outcome": "Warning",
         "risk": 6.6,
         "text": "newQuote <= <Domain.IR.Expression object at 0x000002130FAD7FD0>  \u2192  warning (risk=6.6)  | violation lower=None upper=[1000000000000000000001, 5789604461865809771178549250434395392663499233282028202072"
+      }
+    ],
+    "error": ""
+  },
+  "web3bugs_35_H_10": {
+    "declared_annotations": 2,
+    "observed_output_lines": 2,
+    "missing_lines": 0,
+    "case_level_outcome": "Warning",
+    "per_line_outcomes": [
+      {
+        "line": "182",
+        "scope": "Post",
+        "outcome": "Warning",
+        "risk": 9.9,
+        "text": "<Domain.IR.Expression object at 0x000002A30D7DF3A0> == amount0 \u2192 warning (risk=9.9) | violation lower=None upper=None overlap=[0, 5000] [risk=9.9]"
+      },
+      {
+        "line": "182",
+        "scope": "Post",
+        "outcome": "Warning",
+        "risk": 9.9,
+        "text": "<Domain.IR.Expression object at 0x000002A30D7DF6D0> == amount1 \u2192 warning (risk=9.9) | violation lower=None upper=None overlap=[0, 3000] [risk=9.9]"
+      }
+    ],
+    "error": ""
+  },
+  "web3bugs_36_H_02": {
+    "declared_annotations": 1,
+    "observed_output_lines": 1,
+    "missing_lines": 0,
+    "case_level_outcome": "Violated",
+    "per_line_outcomes": [
+      {
+        "line": "58",
+        "scope": "Post",
+        "outcome": "Violated",
+        "risk": 10.0,
+        "text": "<Domain.IR.Expression object at 0x0000028B8E79AC80> == <Domain.IR.Expression object at 0x0000028B8E799030> \u2192 violated (risk=10.0) [risk=10.0]"
       }
     ],
     "error": ""

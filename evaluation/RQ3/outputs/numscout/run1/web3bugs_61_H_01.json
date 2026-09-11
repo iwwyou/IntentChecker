@@ -1,0 +1,58 @@
+{
+ "evm_code_coverage": "42.6",
+ "instructions": "17108",
+ "time": "1202.292453289032",
+ "analysis": {
+  "div_in_path": [
+   [
+    "web3bugs_61_H_01_CreditLine_flat.sol:2226:49: Warning: Div In Path.\n        uint256 _interestSincePrincipalUpdate = calculateInterestAccrued(_id)",
+    "web3bugs_61_H_01_CreditLine_flat.sol:1830:32: Warning: Div In Path.\n        uint256 _timeElapsed = (block.timestamp).sub(_lastPrincipalUpdateTime)",
+    "web3bugs_61_H_01_CreditLine_flat.sol:1831:36: Warning: Div In Path.\n        uint256 _interestAccrued = calculateInterest(creditLineVariables[_id].principal, creditLineConstants[_id].borrowRate, _timeElapsed)",
+    "web3bugs_61_H_01_CreditLine_flat.sol:1816:29: Warning: Div In Path.\n        uint256 _interest = _principal.mul(_borrowRate)",
+    "web3bugs_61_H_01_CreditLine_flat.sol:1816:29: Warning: Div In Path.\n        uint256 _interest = _principal.mul(_borrowRate).mul(_timeElapsed)",
+    "web3bugs_61_H_01_CreditLine_flat.sol:1816:29: Warning: Div In Path.\n        uint256 _interest = _principal.mul(_borrowRate).mul(_timeElapsed).div(10**30)",
+    "web3bugs_61_H_01_CreditLine_flat.sol:1816:29: Warning: Div In Path.\n        uint256 _interest = _principal.mul(_borrowRate).mul(_timeElapsed).div(10**30).div(YEAR_IN_SECONDS)",
+    "web3bugs_61_H_01_CreditLine_flat.sol:2227:41: Warning: Div In Path.\n        uint256 _totalInterestAccrued = (creditLineVariables[_id].interestAccruedTillLastPrincipalUpdate).add(\r\r\n        ^\nSpanning multiple lines.",
+    "web3bugs_61_H_01_CreditLine_flat.sol:2230:34: Warning: Div In Path.\n        uint256 _interestToPay = _totalInterestAccrued.sub(creditLineVariables[_id].totalInterestRepaid)",
+    "web3bugs_61_H_01_CreditLine_flat.sol:2231:37: Warning: Div In Path.\n        uint256 _totalCurrentDebt = _interestToPay.add(creditLineVariables[_id].principal)",
+    "web3bugs_61_H_01_CreditLine_flat.sol:2234:9: Warning: Div In Path.\n        if (_amount >= _totalCurrentDebt) {\r\r\n        ^\nSpanning multiple lines."
+   ]
+  ],
+  "operator_order_issue": [
+   [
+    "web3bugs_61_H_01_CreditLine_flat.sol:2226:49: Warning: Operator Order Issue.\n        uint256 _interestSincePrincipalUpdate = calculateInterestAccrued(_id)",
+    "web3bugs_61_H_01_CreditLine_flat.sol:1830:32: Warning: Operator Order Issue.\n        uint256 _timeElapsed = (block.timestamp).sub(_lastPrincipalUpdateTime)",
+    "web3bugs_61_H_01_CreditLine_flat.sol:1831:36: Warning: Operator Order Issue.\n        uint256 _interestAccrued = calculateInterest(creditLineVariables[_id].principal, creditLineConstants[_id].borrowRate, _timeElapsed)",
+    "web3bugs_61_H_01_CreditLine_flat.sol:1816:29: Warning: Operator Order Issue.\n        uint256 _interest = _principal.mul(_borrowRate)",
+    "web3bugs_61_H_01_CreditLine_flat.sol:1816:29: Warning: Operator Order Issue.\n        uint256 _interest = _principal.mul(_borrowRate).mul(_timeElapsed)",
+    "web3bugs_61_H_01_CreditLine_flat.sol:1816:29: Warning: Operator Order Issue.\n        uint256 _interest = _principal.mul(_borrowRate).mul(_timeElapsed).div(10**30)",
+    "web3bugs_61_H_01_CreditLine_flat.sol:1816:29: Warning: Operator Order Issue.\n        uint256 _interest = _principal.mul(_borrowRate).mul(_timeElapsed).div(10**30).div(YEAR_IN_SECONDS)",
+    "web3bugs_61_H_01_CreditLine_flat.sol:2227:41: Warning: Operator Order Issue.\n        uint256 _totalInterestAccrued = (creditLineVariables[_id].interestAccruedTillLastPrincipalUpdate).add(\r\r\n        ^\nSpanning multiple lines.",
+    "web3bugs_61_H_01_CreditLine_flat.sol:2230:34: Warning: Operator Order Issue.\n        uint256 _interestToPay = _totalInterestAccrued.sub(creditLineVariables[_id].totalInterestRepaid)",
+    "web3bugs_61_H_01_CreditLine_flat.sol:2231:37: Warning: Operator Order Issue.\n        uint256 _totalCurrentDebt = _interestToPay.add(creditLineVariables[_id].principal)",
+    "web3bugs_61_H_01_CreditLine_flat.sol:2242:50: Warning: Operator Order Issue.\n            creditLineVariables[_id].principal = _totalCurrentDebt.sub(_amount)",
+    "web3bugs_61_H_01_CreditLine_flat.sol:2246:30: Warning: Operator Order Issue.\n            _principalPaid = _amount.sub(_interestToPay)",
+    "web3bugs_61_H_01_CreditLine_flat.sol:2251:9: Warning: Operator Order Issue.\n        _repay(_id, _amount, _fromSavingsAccount, _principalPaid)",
+    "web3bugs_61_H_01_CreditLine_flat.sol:2198:17: Warning: Operator Order Issue.\n                IERC20(_borrowAsset).safeTransferFrom(msg.sender, address(this), _amount)"
+   ]
+  ],
+  "indivisible_amount": [],
+  "precision_loss_trend": [],
+  "exchange_problem": [],
+  "exchange_rounding": [],
+  "profit_opportunity": []
+ },
+ "bool_defect": {
+  "div_in_path": true,
+  "operator_order_issue": true,
+  "indivisible_amount": false,
+  "precision_loss_trend": false,
+  "exchange_problem": false,
+  "exchange_rounding": false,
+  "profit_opportunity": false
+ },
+ "address": "",
+ "contract_count": 6,
+ "storage_var_count": 20,
+ "pub_fun_count": 38
+}

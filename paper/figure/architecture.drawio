@@ -88,11 +88,8 @@
         <mxCell id="T30iabDAjng-MKL_NY_U-36" parent="hesCEForAg8Y2dm09mSI-19" style="text;html=1;align=center;verticalAlign=middle;whiteSpace=wrap;rounded=0;fontFamily=Tahoma;fontSize=20;" value="Analysis Module" vertex="1">
           <mxGeometry height="30" width="310" x="378.75" y="274" as="geometry" />
         </mxCell>
-        <mxCell id="T30iabDAjng-MKL_NY_U-38" parent="hesCEForAg8Y2dm09mSI-19" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Tahoma;fontSize=20;shadow=1;fillColor=light-dark(#d6d6d6, #ededed);strokeWidth=3;" value="Validation Module" vertex="1">
-          <mxGeometry height="58" width="582.5" x="109.75" y="446" as="geometry" />
-        </mxCell>
-        <mxCell id="T30iabDAjng-MKL_NY_U-40" parent="hesCEForAg8Y2dm09mSI-19" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Tahoma;fontSize=20;shadow=1;fillColor=light-dark(#d6d6d6, #ededed);strokeWidth=3;" value="Risk score&lt;div&gt;Computation Module&lt;/div&gt;" vertex="1">
-          <mxGeometry height="58" width="230" x="708.49" y="446" as="geometry" />
+        <mxCell id="T30iabDAjng-MKL_NY_U-38" parent="hesCEForAg8Y2dm09mSI-19" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Tahoma;fontSize=20;shadow=1;fillColor=light-dark(#d6d6d6, #ededed);strokeWidth=3;" value="Semantic Validation Module" vertex="1">
+          <mxGeometry height="58" width="401.25" x="109.75" y="446" as="geometry" />
         </mxCell>
         <mxCell id="T30iabDAjng-MKL_NY_U-41" edge="1" parent="hesCEForAg8Y2dm09mSI-19" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.5;exitY=1;exitDx=0;exitDy=0;strokeWidth=2;">
           <mxGeometry relative="1" as="geometry">
@@ -103,7 +100,7 @@
         <mxCell id="T30iabDAjng-MKL_NY_U-44" parent="hesCEForAg8Y2dm09mSI-19" style="rounded=0;whiteSpace=wrap;html=1;fontStyle=0;fontSize=20;fontFamily=Tahoma;fillColor=light-dark(#fafafa, #ededed);shadow=0;strokeColor=default;strokeWidth=2;" value="Validation Result&lt;div&gt;(Satisfied / Warning / Violated)&lt;/div&gt;" vertex="1">
           <mxGeometry height="60" width="280" x="92.25" y="549" as="geometry" />
         </mxCell>
-        <mxCell id="T30iabDAjng-MKL_NY_U-46" parent="hesCEForAg8Y2dm09mSI-19" style="rounded=0;whiteSpace=wrap;html=1;fontStyle=0;fontSize=20;fontFamily=Tahoma;fillColor=light-dark(#fafafa, #ededed);shadow=0;strokeColor=default;strokeWidth=2;" value="Risk Score&lt;div&gt;(0.0-10.0)&lt;/div&gt;" vertex="1">
+        <mxCell id="T30iabDAjng-MKL_NY_U-46" parent="hesCEForAg8Y2dm09mSI-19" style="rounded=0;whiteSpace=wrap;html=1;fontStyle=0;fontSize=20;fontFamily=Tahoma;fillColor=light-dark(#fafafa, #ededed);shadow=0;strokeColor=default;strokeWidth=2;" value="Warning Shape&lt;br&gt;&lt;div&gt;(Type 1/2/3)&lt;/div&gt;" vertex="1">
           <mxGeometry height="60" width="280" x="682.25" y="549" as="geometry" />
         </mxCell>
         <mxCell id="T30iabDAjng-MKL_NY_U-47" parent="hesCEForAg8Y2dm09mSI-19" style="rounded=0;whiteSpace=wrap;html=1;fontStyle=0;fontSize=20;fontFamily=Tahoma;fillColor=light-dark(#fafafa, #ededed);shadow=0;strokeColor=default;strokeWidth=2;" value="Violated Region&lt;div&gt;(Specific Sub-Interval)&lt;/div&gt;" vertex="1">
@@ -120,6 +117,9 @@
         </mxCell>
         <mxCell id="hesCEForAg8Y2dm09mSI-5" edge="1" parent="hesCEForAg8Y2dm09mSI-19" source="T30iabDAjng-MKL_NY_U-16" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;exitX=0.75;exitY=1;exitDx=0;exitDy=0;entryX=0.343;entryY=0;entryDx=0;entryDy=0;entryPerimeter=0;strokeWidth=2;" target="T30iabDAjng-MKL_NY_U-21">
           <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="xLAK_p7qI3-hiHrWtxBn-1" parent="hesCEForAg8Y2dm09mSI-19" style="rounded=1;whiteSpace=wrap;html=1;fontFamily=Tahoma;fontSize=20;shadow=1;fillColor=light-dark(#d6d6d6, #ededed);strokeWidth=3;" value="Region Analysis Module" vertex="1">
+          <mxGeometry height="58" width="401.25" x="541.75" y="446" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>

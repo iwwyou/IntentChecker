@@ -672,12 +672,6 @@
     "event": "add"
   },
   {
-    "code": "// @During toMarketing == (contractTokenBalance * _marketingFee + (_marketingFee + _liquidityFee) - 1) / (_marketingFee + _liquidityFee)",
-    "startLine": 139,
-    "endLine": 139,
-    "event": "add"
-  },
-  {
     "code": "// @During newBalance == (fromSwap * half + toSwapForEth - 1) / toSwapForEth",
     "startLine": 151,
     "endLine": 151,

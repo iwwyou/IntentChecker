@@ -83,7 +83,7 @@ GLOBAL_TIMEOUT = 1200  # seconds
 # and detection-coverage numbers should only be computed over "completed"
 # runs -- see rq3_comparison.py.
 _UNSUPPORTED_STATUSES = {"solc_missing", "file_not_found", "flatten_failed",
-                          "compile_error", "external_library_linking"}
+                          "compile_error", "external_library_linking", "abstract_target"}
 
 
 def _classify_outcome(status: str) -> str:
@@ -278,6 +278,7 @@ def flatten_sol(contest_number: str, project_root: str, target_sol: str, solc_ve
         lines = content.splitlines(keepends=True)
         seen_spdx = False
         seen_pragma = False
+        seen_experimental: set[str] = set()
         out = []
         for l in lines:
             if "SPDX-License" in l:
@@ -288,6 +289,17 @@ def flatten_sol(contest_number: str, project_root: str, target_sol: str, solc_ve
                 if seen_pragma:
                     continue
                 seen_pragma = True
+            # `pragma experimental ABIEncoderV2;` (or other experimental features)
+            # repeated verbatim across multiple merged files is a hard solc error
+            # ("Duplicate experimental feature name"), unlike ordinary duplicate
+            # declarations below which only fail when the *names* collide -- so
+            # any repeat of the exact same experimental-pragma text must be
+            # dropped, keeping only its first occurrence.
+            stripped_l = l.strip()
+            if stripped_l.startswith("pragma experimental"):
+                if stripped_l in seen_experimental:
+                    continue
+                seen_experimental.add(stripped_l)
             out.append(l)
         text = "".join(out)
 
@@ -338,6 +350,120 @@ def flatten_sol(contest_number: str, project_root: str, target_sol: str, solc_ve
             i = block_end
         return "".join(result_chars)
 
+    def _topo_reorder(text: str) -> str:
+        """Reorder top-level contract/interface blocks so every base contract
+        or interface is textually defined before anything that inherits from
+        it (solc rejects a flattened file otherwise: "Definition of base has
+        to precede definition of derived contract").
+
+        hardhat flatten already emits blocks in dependency order, so this is a
+        no-op there; the sol-merger fallback (used on cyclic-dependency
+        projects hardhat can't flatten) does not guarantee this, and produced
+        a genuine ordering violation for web3bugs_34_H_01's PrizeDistributor
+        (inherits IPrizeDistributor, defined ~160 lines later in sol-merger's
+        output). Only contract/interface/abstract-contract blocks participate
+        -- structs/enums/libraries have no textual-order requirement in
+        Solidity and are left exactly where they are to avoid disturbing
+        unrelated content.
+        """
+        import re
+        # Same decl-matching approach as _dedupe (match kind+name only, then
+        # locate the brace by scanning forward) so this tolerates whatever
+        # formatting quirks a real flatten output throws at it -- a stricter
+        # single regex covering the whole "kind name is Base1, Base2 {"
+        # header would silently fail to find the brace-open on any inheritance
+        # list broken across lines or followed by an inline comment, and a
+        # missed block just gets glued into a neighboring block's text
+        # instead of being reordered.
+        decl_re = re.compile(
+            r'^(abstract\s+contract|contract|library|interface|struct|enum)\s+(\w+)',
+            re.MULTILINE,
+        )
+        is_re = re.compile(r'^\s*is\s+([^\{]+)', re.DOTALL)
+        blocks = []  # (start, end, kind, name, bases)
+        i = 0
+        n = len(text)
+        while i < n:
+            m = decl_re.search(text, i)
+            if not m:
+                break
+            kind = m.group(1).replace("abstract contract", "contract").strip()
+            name = m.group(2)
+            j = text.find("{", m.end())
+            if j == -1:
+                break
+            between = text[m.end():j]
+            is_m = is_re.match(between)
+            bases_raw = is_m.group(1) if is_m else ""
+            bases = [b.strip().split("(")[0].strip()
+                     for b in bases_raw.split(",") if b.strip()]
+            depth = 1
+            k = j + 1
+            while k < n and depth > 0:
+                if text[k] == "{":
+                    depth += 1
+                elif text[k] == "}":
+                    depth -= 1
+                k += 1
+            blocks.append({"start": m.start(), "end": k, "kind": kind,
+                            "name": name, "bases": bases})
+            i = k
+
+        if not blocks:
+            return text
+
+        # Reorderable = contract/interface blocks with an "is" clause pointing
+        # at another block defined in this same file.
+        names = {b["name"] for b in blocks}
+        for b in blocks:
+            b["deps"] = [dep for dep in b["bases"]
+                         if dep in names and b["kind"] in ("contract", "interface")]
+
+        # Kahn's algorithm, always picking the lowest-original-index ready
+        # node so output stays as close to the original order as possible.
+        indeg = {idx: len(b["deps"]) for idx, b in enumerate(blocks)}
+        name_to_idx = {b["name"]: idx for idx, b in enumerate(blocks)}
+        dependents = {idx: [] for idx in range(len(blocks))}
+        for idx, b in enumerate(blocks):
+            for dep in b["deps"]:
+                dependents[name_to_idx[dep]].append(idx)
+
+        ready = sorted(idx for idx, d in indeg.items() if d == 0)
+        order = []
+        while ready:
+            idx = ready.pop(0)
+            order.append(idx)
+            for dep_idx in sorted(dependents[idx]):
+                indeg[dep_idx] -= 1
+                if indeg[dep_idx] == 0:
+                    ready.append(dep_idx)
+                    ready.sort()
+
+        if len(order) != len(blocks):
+            # Cycle (or a base defined outside any parsed block) -- bail out
+            # rather than risk silently dropping content.
+            print("  [WARN] topo-reorder: dependency cycle detected, "
+                  "leaving flatten order unchanged")
+            return text
+        if order == list(range(len(blocks))):
+            return text  # already in dependency order, nothing to do
+
+        # Rebuild: text before the first block, each block's own [start,end)
+        # slice (its chunk includes leading blank-line/comment padding via the
+        # original inter-block gaps being left with the block that FOLLOWS
+        # it in the new order's own original slice -- see per-block "pre" below),
+        # then any trailing text after the last block.
+        pieces = [text[:blocks[0]["start"]]]
+        for pos, idx in enumerate(order):
+            b = blocks[idx]
+            prev_end = blocks[idx - 1]["end"] if idx > 0 else blocks[0]["start"]
+            pieces.append(text[prev_end:b["start"]] if idx > 0 else "")
+            pieces.append(text[b["start"]:b["end"]])
+        pieces.append(text[blocks[-1]["end"]:])
+        print(f"  [INFO] topo-reordered {len(blocks)} top-level blocks to "
+              f"satisfy base-before-derived ordering")
+        return "".join(pieces)
+
     # Try hardhat flatten first
     try:
         result = _run_killable(
@@ -346,7 +472,19 @@ def flatten_sol(contest_number: str, project_root: str, target_sol: str, solc_ve
         )
         if result.returncode == 0 and len(result.stdout) > 100:
             content = result.stdout.decode("utf-8", errors="replace")
-            flat_file.write_text(_downgrade_natspec(_dedupe(content)), encoding="utf-8")
+            # Some projects' hardhat.config.js load plugins (e.g. hardhat-tenderly)
+            # that print a banner/warning line to stdout before hardhat's own
+            # flatten output -- that banner then lands as the .sol file's first
+            # line and breaks solc ("Expected pragma, import directive or
+            # contract/interface/... definition"). Hardhat's flatten task always
+            # starts its real output with this exact header line, so drop
+            # anything before it.
+            anchor = "// Sources flattened with hardhat"
+            idx = content.find(anchor)
+            if idx > 0:
+                print(f"  [INFO] stripped {idx} bytes of stdout banner before hardhat flatten header")
+                content = content[idx:]
+            flat_file.write_text(_downgrade_natspec(_topo_reorder(_dedupe(content))), encoding="utf-8")
             return str(flat_file)
         stderr = result.stderr.decode("utf-8", errors="replace")
         if "HH603" in stderr or "circular" in stderr.lower():
@@ -371,7 +509,7 @@ def flatten_sol(contest_number: str, project_root: str, target_sol: str, solc_ve
         merged_file = WORK_DIR / Path(rel_sol).name
         if merged_file.exists() and merged_file.stat().st_size > 100:
             content = merged_file.read_text(encoding="utf-8")
-            flat_file.write_text(_downgrade_natspec(_dedupe(content)), encoding="utf-8")
+            flat_file.write_text(_downgrade_natspec(_topo_reorder(_dedupe(content))), encoding="utf-8")
             if merged_file != flat_file:
                 merged_file.unlink()
             print(f"  [OK] sol-merger produced {flat_file.name}")
@@ -461,6 +599,15 @@ def run_numscout(sol_file: str, contract_name: str, solc_version: str, output_fi
             return {"error": "external_library_linking", "time": elapsed, "stderr": stderr[-500:]}
         if "Solidity compilation failed" in stderr or "compilation failed" in stderr.lower():
             return {"error": "compile_error", "time": elapsed, "stderr": stderr[-500:]}
+        if "Targeted contracts weren't found in the source code" in stderr:
+            # The target is declared `abstract contract` (confirmed for
+            # web3bugs_3_H_04/HourlyBondSubscriptionLending and
+            # web3bugs_3_H_05/CrossMarginAccounts) -- crytic-compile never
+            # produces bytecode for an abstract contract, so NumScout's
+            # bytecode-level symbolic execution structurally cannot see it.
+            # Retrying with tighter limits can't fix a missing compiled
+            # contract, so fail fast instead of wasting a second run.
+            return {"error": "abstract_target", "time": elapsed, "stderr": stderr[-500:]}
         # No result and not a known compile/linking failure — try tight limits too
         print(f"  [WARN] no output ({elapsed:.0f}s), retrying with -ll 2 -dl 100")
 
@@ -511,6 +658,27 @@ def main():
     # doesn't crash with UnboundLocalError when every case is already cached
     # and the loop body never runs.
     summary_file = output_dir / "summary.json"
+
+    # Merge into whatever summary.json already has, keyed by case_id, rather
+    # than clobbering it with only this invocation's `cases` subset -- a
+    # --case-filtered (or --annotated-only-vs---eligible-narrower) run must
+    # not truncate away every other case's already-recorded entry.
+    existing_summary = {}
+    if summary_file.exists():
+        try:
+            with open(summary_file, encoding="utf-8") as f:
+                existing_summary = {e["case_id"]: e for e in json.load(f)}
+        except (json.JSONDecodeError, KeyError):
+            existing_summary = {}
+
+    def _write_summary():
+        merged = dict(existing_summary)
+        for e in results_summary:
+            merged[e["case_id"]] = e
+        tmp_summary = str(summary_file) + ".tmp"
+        with open(tmp_summary, "w", encoding="utf-8") as f:
+            json.dump(list(merged.values()), f, indent=2, ensure_ascii=False)
+        os.replace(tmp_summary, summary_file)
 
     def _entry_from_json(cid, json_path, patched=False):
         """Build a summary entry from an existing result JSON."""
@@ -598,13 +766,19 @@ def main():
 
         results_summary.append(entry)
 
-        # Write summary after each case (incremental save). Atomic (temp +
-        # replace) so a Ctrl-C mid-write never corrupts the resume record.
-        summary_file = output_dir / "summary.json"
-        tmp_summary = str(summary_file) + ".tmp"
-        with open(tmp_summary, "w", encoding="utf-8") as f:
-            json.dump(results_summary, f, indent=2, ensure_ascii=False)
-        os.replace(tmp_summary, summary_file)
+        # Write summary after each case (incremental save, merged with
+        # whatever summary.json already had). Atomic (temp + replace) so a
+        # Ctrl-C mid-write never corrupts the resume record.
+        _write_summary()
+
+    # Unconditional final write covering the complete merged results,
+    # including [SKIP]-only entries appended after the last actually-executed
+    # case in this invocation -- the loop body above only writes to disk when
+    # a case runs fresh (via `continue` on skip), so a run whose tail is all
+    # skips would otherwise leave summary.json stuck at whatever it held
+    # before this invocation started, even though every case's individual
+    # result file is present and correct.
+    _write_summary()
 
     print(f"\nDone. {len(results_summary)} cases processed.")
     print(f"Summary: {summary_file}")

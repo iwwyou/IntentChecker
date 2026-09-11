@@ -84,9 +84,10 @@
     "tool": "numscout",
     "detected": false,
     "detected_patterns": [],
-    "time": 4.867043495178223,
+    "time": 5.788113355636597,
     "status": "external_library_linking",
-    "outcome": "unsupported"
+    "outcome": "unsupported",
+    "stderr": "de = sym_exec.run(\r\n  File \"C:\\Users\\isjeon\\PycharmProjects\\pythonProject\\SolidityGuardian\\evaluation\\RQ3\\tools\\numscout\\cfg_builder\\sym_exec.py\", line 2510, in run\r\n    ret = Identifier.detect_defects(\r\n  File \"C:\\Users\\isjeon\\PycharmProjects\\pythonProject\\SolidityGuardian\\evaluation\\RQ3\\tools\\numscout\\defect_identifier\\identifier.py\", line 120, in detect_defects\r\n    self.closing_message(begin, g_disasm_file, results, end)\r\nUnboundLocalError: local variable 'end' referenced before assignment\r\n"
   },
   {
     "case_id": "web3bugs_45_H_01",
@@ -115,9 +116,10 @@
     "tool": "numscout",
     "detected": false,
     "detected_patterns": [],
-    "time": 2.8803465366363525,
-    "status": "no_output",
-    "outcome": "failed"
+    "time": 3.2089667320251465,
+    "status": "abstract_target",
+    "outcome": "unsupported",
+    "stderr": "File \"C:\\Users\\isjeon\\PycharmProjects\\pythonProject\\SolidityGuardian\\evaluation\\RQ3\\tools\\numscout\\tool.py\", line 165, in analyze_solidity\r\n    inputs = helper.get_inputs(global_params.TARGET_CONTRACTS)\r\n  File \"C:\\Users\\isjeon\\PycharmProjects\\pythonProject\\SolidityGuardian\\evaluation\\RQ3\\tools\\numscout\\inputter\\input_helper.py\", line 77, in get_inputs\r\n    raise ValueError(\"Targeted contracts weren't found in the source code!\")\r\nValueError: Targeted contracts weren't found in the source code!\r\n"
   },
   {
     "case_id": "web3bugs_101_H_01",
@@ -134,18 +136,20 @@
     "tool": "numscout",
     "detected": false,
     "detected_patterns": [],
-    "time": 1.111548900604248,
-    "status": "compile_error",
-    "outcome": "unsupported"
+    "time": 61.26022720336914,
+    "status": "ok",
+    "outcome": "completed",
+    "patched": false
   },
   {
     "case_id": "web3bugs_35_H_10",
     "tool": "numscout",
     "detected": false,
     "detected_patterns": [],
-    "time": 6.344868183135986,
+    "time": 4.896843671798706,
     "status": "external_library_linking",
-    "outcome": "unsupported"
+    "outcome": "unsupported",
+    "stderr": "de = sym_exec.run(\r\n  File \"C:\\Users\\isjeon\\PycharmProjects\\pythonProject\\SolidityGuardian\\evaluation\\RQ3\\tools\\numscout\\cfg_builder\\sym_exec.py\", line 2510, in run\r\n    ret = Identifier.detect_defects(\r\n  File \"C:\\Users\\isjeon\\PycharmProjects\\pythonProject\\SolidityGuardian\\evaluation\\RQ3\\tools\\numscout\\defect_identifier\\identifier.py\", line 120, in detect_defects\r\n    self.closing_message(begin, g_disasm_file, results, end)\r\nUnboundLocalError: local variable 'end' referenced before assignment\r\n"
   },
   {
     "case_id": "web3bugs_42_H_01",
@@ -192,9 +196,10 @@
     "tool": "numscout",
     "detected": false,
     "detected_patterns": [],
-    "time": 6.914144039154053,
-    "status": "no_output",
-    "outcome": "failed"
+    "time": 3.4444210529327393,
+    "status": "abstract_target",
+    "outcome": "unsupported",
+    "stderr": "File \"C:\\Users\\isjeon\\PycharmProjects\\pythonProject\\SolidityGuardian\\evaluation\\RQ3\\tools\\numscout\\tool.py\", line 165, in analyze_solidity\r\n    inputs = helper.get_inputs(global_params.TARGET_CONTRACTS)\r\n  File \"C:\\Users\\isjeon\\PycharmProjects\\pythonProject\\SolidityGuardian\\evaluation\\RQ3\\tools\\numscout\\inputter\\input_helper.py\", line 77, in get_inputs\r\n    raise ValueError(\"Targeted contracts weren't found in the source code!\")\r\nValueError: Targeted contracts weren't found in the source code!\r\n"
   },
   {
     "case_id": "web3bugs_5_H_07",
@@ -255,9 +260,10 @@
     "tool": "numscout",
     "detected": false,
     "detected_patterns": [],
-    "time": 1.1255571842193604,
-    "status": "compile_error",
-    "outcome": "unsupported"
+    "time": 3.138201951980591,
+    "status": "ok",
+    "outcome": "completed",
+    "patched": false
   },
   {
     "case_id": "web3bugs_31_H_01",
@@ -274,9 +280,10 @@
     "tool": "numscout",
     "detected": false,
     "detected_patterns": [],
-    "time": 4.882669687271118,
+    "time": 5.274715423583984,
     "status": "external_library_linking",
-    "outcome": "unsupported"
+    "outcome": "unsupported",
+    "stderr": "de = sym_exec.run(\r\n  File \"C:\\Users\\isjeon\\PycharmProjects\\pythonProject\\SolidityGuardian\\evaluation\\RQ3\\tools\\numscout\\cfg_builder\\sym_exec.py\", line 2510, in run\r\n    ret = Identifier.detect_defects(\r\n  File \"C:\\Users\\isjeon\\PycharmProjects\\pythonProject\\SolidityGuardian\\evaluation\\RQ3\\tools\\numscout\\defect_identifier\\identifier.py\", line 120, in detect_defects\r\n    self.closing_message(begin, g_disasm_file, results, end)\r\nUnboundLocalError: local variable 'end' referenced before assignment\r\n"
   },
   {
     "case_id": "web3bugs_35_H_11",
@@ -313,9 +320,10 @@
     "tool": "numscout",
     "detected": false,
     "detected_patterns": [],
-    "time": 4.063810110092163,
+    "time": 4.201963424682617,
     "status": "external_library_linking",
-    "outcome": "unsupported"
+    "outcome": "unsupported",
+    "stderr": "de = sym_exec.run(\r\n  File \"C:\\Users\\isjeon\\PycharmProjects\\pythonProject\\SolidityGuardian\\evaluation\\RQ3\\tools\\numscout\\cfg_builder\\sym_exec.py\", line 2510, in run\r\n    ret = Identifier.detect_defects(\r\n  File \"C:\\Users\\isjeon\\PycharmProjects\\pythonProject\\SolidityGuardian\\evaluation\\RQ3\\tools\\numscout\\defect_identifier\\identifier.py\", line 120, in detect_defects\r\n    self.closing_message(begin, g_disasm_file, results, end)\r\nUnboundLocalError: local variable 'end' referenced before assignment\r\n"
   },
   {
     "case_id": "web3bugs_52_H_34",
@@ -422,16 +430,258 @@
     ],
     "time": 815.0197820663452,
     "status": "ok",
-    "outcome": "completed"
+    "outcome": "completed",
+    "patched": false
   },
   {
     "case_id": "web3bugs_113_H_05",
     "tool": "numscout",
     "detected": false,
     "detected_patterns": [],
-    "time": 1.6767644882202148,
-    "status": "compile_error",
+    "time": 1241.7485873699188,
+    "status": "ok",
+    "outcome": "completed",
+    "patched": false
+  },
+  {
+    "case_id": "web3bugs_45_H_02",
+    "tool": "numscout",
+    "detected": false,
+    "detected_patterns": [],
+    "time": 140.0128824710846,
+    "status": "ok",
+    "outcome": "completed"
+  },
+  {
+    "case_id": "web3bugs_83_H_02",
+    "tool": "numscout",
+    "detected": true,
+    "detected_patterns": [
+      "operator_order_issue"
+    ],
+    "time": 1200.7699437141418,
+    "status": "ok",
+    "outcome": "completed"
+  },
+  {
+    "case_id": "web3bugs_61_H_02",
+    "tool": "numscout",
+    "detected": false,
+    "detected_patterns": [],
+    "time": 0.019100666046142578,
+    "status": "ok",
+    "outcome": "completed"
+  },
+  {
+    "case_id": "web3bugs_110_H_01",
+    "tool": "numscout",
+    "detected": true,
+    "detected_patterns": [
+      "div_in_path",
+      "operator_order_issue",
+      "precision_loss_trend"
+    ],
+    "time": 1201.3920974731445,
+    "status": "ok",
+    "outcome": "completed"
+  },
+  {
+    "case_id": "web3bugs_5_H_15",
+    "tool": "numscout",
+    "detected": false,
+    "detected_patterns": [],
+    "time": 56.558088541030884,
+    "status": "ok",
+    "outcome": "completed"
+  },
+  {
+    "case_id": "web3bugs_51_H_06",
+    "tool": "numscout",
+    "detected": false,
+    "detected_patterns": [],
+    "time": 4.422939777374268,
+    "status": "external_library_linking",
+    "outcome": "unsupported",
+    "stderr": "de = sym_exec.run(\r\n  File \"C:\\Users\\isjeon\\PycharmProjects\\pythonProject\\SolidityGuardian\\evaluation\\RQ3\\tools\\numscout\\cfg_builder\\sym_exec.py\", line 2510, in run\r\n    ret = Identifier.detect_defects(\r\n  File \"C:\\Users\\isjeon\\PycharmProjects\\pythonProject\\SolidityGuardian\\evaluation\\RQ3\\tools\\numscout\\defect_identifier\\identifier.py\", line 120, in detect_defects\r\n    self.closing_message(begin, g_disasm_file, results, end)\r\nUnboundLocalError: local variable 'end' referenced before assignment\r\n"
+  },
+  {
+    "case_id": "web3bugs_52_H_16",
+    "tool": "numscout",
+    "detected": false,
+    "detected_patterns": [],
+    "time": 3.076087236404419,
+    "status": "external_library_linking",
+    "outcome": "unsupported",
+    "stderr": "de = sym_exec.run(\r\n  File \"C:\\Users\\isjeon\\PycharmProjects\\pythonProject\\SolidityGuardian\\evaluation\\RQ3\\tools\\numscout\\cfg_builder\\sym_exec.py\", line 2510, in run\r\n    ret = Identifier.detect_defects(\r\n  File \"C:\\Users\\isjeon\\PycharmProjects\\pythonProject\\SolidityGuardian\\evaluation\\RQ3\\tools\\numscout\\defect_identifier\\identifier.py\", line 120, in detect_defects\r\n    self.closing_message(begin, g_disasm_file, results, end)\r\nUnboundLocalError: local variable 'end' referenced before assignment\r\n"
+  },
+  {
+    "case_id": "web3bugs_8_H_03",
+    "tool": "numscout",
+    "detected": false,
+    "detected_patterns": [],
+    "time": 1200.4092366695404,
+    "status": "ok",
+    "outcome": "completed"
+  },
+  {
+    "case_id": "web3bugs_17_H_02",
+    "tool": "numscout",
+    "detected": false,
+    "detected_patterns": [],
+    "time": 0,
+    "status": "flatten_failed",
     "outcome": "unsupported"
+  },
+  {
+    "case_id": "web3bugs_25_H_01",
+    "tool": "numscout",
+    "detected": false,
+    "detected_patterns": [],
+    "time": 1200.8179512023926,
+    "status": "ok",
+    "outcome": "completed"
+  },
+  {
+    "case_id": "web3bugs_25_H_05",
+    "tool": "numscout",
+    "detected": false,
+    "detected_patterns": [],
+    "time": 1200.0573160648346,
+    "status": "ok",
+    "outcome": "completed"
+  },
+  {
+    "case_id": "web3bugs_29_H_05",
+    "tool": "numscout",
+    "detected": false,
+    "detected_patterns": [],
+    "time": 9.198156595230103,
+    "status": "ok",
+    "outcome": "completed"
+  },
+  {
+    "case_id": "web3bugs_34_H_01",
+    "tool": "numscout",
+    "detected": false,
+    "detected_patterns": [],
+    "time": 241.53234124183655,
+    "status": "ok",
+    "outcome": "completed"
+  },
+  {
+    "case_id": "web3bugs_39_H_02",
+    "tool": "numscout",
+    "detected": false,
+    "detected_patterns": [],
+    "time": 4.55932879447937,
+    "status": "ok",
+    "outcome": "completed"
+  },
+  {
+    "case_id": "web3bugs_44_H_02",
+    "tool": "numscout",
+    "detected": false,
+    "detected_patterns": [],
+    "time": 1230.0702481269836,
+    "status": "ok",
+    "outcome": "completed"
+  },
+  {
+    "case_id": "web3bugs_51_H_04",
+    "tool": "numscout",
+    "detected": false,
+    "detected_patterns": [],
+    "time": 4.171067953109741,
+    "status": "external_library_linking",
+    "outcome": "unsupported",
+    "stderr": "de = sym_exec.run(\r\n  File \"C:\\Users\\isjeon\\PycharmProjects\\pythonProject\\SolidityGuardian\\evaluation\\RQ3\\tools\\numscout\\cfg_builder\\sym_exec.py\", line 2510, in run\r\n    ret = Identifier.detect_defects(\r\n  File \"C:\\Users\\isjeon\\PycharmProjects\\pythonProject\\SolidityGuardian\\evaluation\\RQ3\\tools\\numscout\\defect_identifier\\identifier.py\", line 120, in detect_defects\r\n    self.closing_message(begin, g_disasm_file, results, end)\r\nUnboundLocalError: local variable 'end' referenced before assignment\r\n"
+  },
+  {
+    "case_id": "web3bugs_52_H_15",
+    "tool": "numscout",
+    "detected": false,
+    "detected_patterns": [],
+    "time": 2.8007843494415283,
+    "status": "external_library_linking",
+    "outcome": "unsupported",
+    "stderr": "de = sym_exec.run(\r\n  File \"C:\\Users\\isjeon\\PycharmProjects\\pythonProject\\SolidityGuardian\\evaluation\\RQ3\\tools\\numscout\\cfg_builder\\sym_exec.py\", line 2510, in run\r\n    ret = Identifier.detect_defects(\r\n  File \"C:\\Users\\isjeon\\PycharmProjects\\pythonProject\\SolidityGuardian\\evaluation\\RQ3\\tools\\numscout\\defect_identifier\\identifier.py\", line 120, in detect_defects\r\n    self.closing_message(begin, g_disasm_file, results, end)\r\nUnboundLocalError: local variable 'end' referenced before assignment\r\n"
+  },
+  {
+    "case_id": "web3bugs_59_H_05",
+    "tool": "numscout",
+    "detected": false,
+    "detected_patterns": [],
+    "time": 1200.2676839828491,
+    "status": "ok",
+    "outcome": "completed"
+  },
+  {
+    "case_id": "web3bugs_61_H_01",
+    "tool": "numscout",
+    "detected": true,
+    "detected_patterns": [
+      "div_in_path",
+      "operator_order_issue"
+    ],
+    "time": 1200.1078741550446,
+    "status": "ok",
+    "outcome": "completed"
+  },
+  {
+    "case_id": "web3bugs_61_H_04",
+    "tool": "numscout",
+    "detected": false,
+    "detected_patterns": [],
+    "time": 2.476463556289673,
+    "status": "ok",
+    "outcome": "completed"
+  },
+  {
+    "case_id": "web3bugs_62_H_01",
+    "tool": "numscout",
+    "detected": false,
+    "detected_patterns": [],
+    "time": 275.63782835006714,
+    "status": "ok",
+    "outcome": "completed"
+  },
+  {
+    "case_id": "web3bugs_70_H_03",
+    "tool": "numscout",
+    "detected": false,
+    "detected_patterns": [],
+    "time": 36.4385347366333,
+    "status": "ok",
+    "outcome": "completed"
+  },
+  {
+    "case_id": "web3bugs_70_H_08",
+    "tool": "numscout",
+    "detected": false,
+    "detected_patterns": [],
+    "time": 281.9246368408203,
+    "status": "ok",
+    "outcome": "completed"
+  },
+  {
+    "case_id": "web3bugs_70_H_09",
+    "tool": "numscout",
+    "detected": true,
+    "detected_patterns": [
+      "operator_order_issue"
+    ],
+    "time": 1201.9396831989288,
+    "status": "ok",
+    "outcome": "completed"
+  },
+  {
+    "case_id": "web3bugs_71_H_11",
+    "tool": "numscout",
+    "detected": false,
+    "detected_patterns": [],
+    "time": 1201.9061880111694,
+    "status": "ok",
+    "outcome": "completed"
   },
   {
     "case_id": "web3bugs_36_H_02",
@@ -439,6 +689,16 @@
     "detected": false,
     "detected_patterns": [],
     "time": 1202.3043420314789,
+    "status": "ok",
+    "outcome": "completed",
+    "patched": false
+  },
+  {
+    "case_id": "web3bugs_58_H_04",
+    "tool": "numscout",
+    "detected": false,
+    "detected_patterns": [],
+    "time": 295.13358330726624,
     "status": "ok",
     "outcome": "completed"
   },
@@ -459,7 +719,8 @@
     "detected_patterns": [],
     "time": 1200.438749551773,
     "status": "ok",
-    "outcome": "completed"
+    "outcome": "completed",
+    "patched": false
   },
   {
     "case_id": "web3bugs_70_H_10",
@@ -480,7 +741,8 @@
     ],
     "time": 1200.8665716648102,
     "status": "ok",
-    "outcome": "completed"
+    "outcome": "completed",
+    "patched": false
   },
   {
     "case_id": "web3bugs_192_H_01",
@@ -489,6 +751,7 @@
     "detected_patterns": [],
     "time": 35.855304479599,
     "status": "ok",
-    "outcome": "completed"
+    "outcome": "completed",
+    "patched": false
   }
 ]

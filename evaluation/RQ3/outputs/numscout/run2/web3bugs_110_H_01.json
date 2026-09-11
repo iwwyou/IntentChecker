@@ -1,0 +1,100 @@
+{
+ "evm_code_coverage": "65.9",
+ "instructions": "15637",
+ "time": "1201.3920974731445",
+ "analysis": {
+  "div_in_path": [
+   [
+    "web3bugs_110_H_01_StakedCitadel_flat.sol:1723:9: Warning: Div In Path.\n        _withdraw(_shares)",
+    "web3bugs_110_H_01_StakedCitadel_flat.sol:2158:45: Warning: Div In Path.\n        uint256 r = (balance() * _shares) / totalSupply()",
+    "web3bugs_110_H_01_StakedCitadel_flat.sol:2158:22: Warning: Div In Path.\n        uint256 r = (balance()",
+    "web3bugs_110_H_01_StakedCitadel_flat.sol:1641:16: Warning: Div In Path.\n        return token.balanceOf(address(this))",
+    "web3bugs_110_H_01_StakedCitadel_flat.sol:2159:9: Warning: Div In Path.\n        _burn(msg.sender, _shares)",
+    "web3bugs_110_H_01_StakedCitadel_flat.sol:2162:21: Warning: Div In Path.\n        uint256 b = token.balanceOf(address(this))",
+    "web3bugs_110_H_01_StakedCitadel_flat.sol:2163:9: Warning: Div In Path.\n        if (b < r) {\r\r\n        ^\nSpanning multiple lines."
+   ],
+   [
+    "web3bugs_110_H_01_StakedCitadel_flat.sol:1723:9: Warning: Div In Path.\n        _withdraw(_shares)",
+    "web3bugs_110_H_01_StakedCitadel_flat.sol:2158:45: Warning: Div In Path.\n        uint256 r = (balance() * _shares) / totalSupply()",
+    "web3bugs_110_H_01_StakedCitadel_flat.sol:2158:22: Warning: Div In Path.\n        uint256 r = (balance()",
+    "web3bugs_110_H_01_StakedCitadel_flat.sol:1641:16: Warning: Div In Path.\n        return token.balanceOf(address(this))",
+    "web3bugs_110_H_01_StakedCitadel_flat.sol:2159:9: Warning: Div In Path.\n        _burn(msg.sender, _shares)",
+    "web3bugs_110_H_01_StakedCitadel_flat.sol:2162:21: Warning: Div In Path.\n        uint256 b = token.balanceOf(address(this))",
+    "web3bugs_110_H_01_StakedCitadel_flat.sol:2165:13: Warning: Div In Path.\n            IStrategy(strategy).withdraw(_toWithdraw)",
+    "web3bugs_110_H_01_StakedCitadel_flat.sol:2166:30: Warning: Div In Path.\n            uint256 _after = token.balanceOf(address(this))",
+    "web3bugs_110_H_01_StakedCitadel_flat.sol:2168:13: Warning: Div In Path.\n            if (_diff < _toWithdraw) {\r\r\n            ^\nSpanning multiple lines."
+   ]
+  ],
+  "operator_order_issue": [
+   [
+    "web3bugs_110_H_01_StakedCitadel_flat.sol:1723:9: Warning: Operator Order Issue.\n        _withdraw(_shares)",
+    "web3bugs_110_H_01_StakedCitadel_flat.sol:2158:45: Warning: Operator Order Issue.\n        uint256 r = (balance() * _shares) / totalSupply()",
+    "web3bugs_110_H_01_StakedCitadel_flat.sol:2158:22: Warning: Operator Order Issue.\n        uint256 r = (balance()",
+    "web3bugs_110_H_01_StakedCitadel_flat.sol:1641:16: Warning: Operator Order Issue.\n        return token.balanceOf(address(this))",
+    "web3bugs_110_H_01_StakedCitadel_flat.sol:2159:9: Warning: Operator Order Issue.\n        _burn(msg.sender, _shares)",
+    "web3bugs_110_H_01_StakedCitadel_flat.sol:2162:21: Warning: Operator Order Issue.\n        uint256 b = token.balanceOf(address(this))",
+    "web3bugs_110_H_01_StakedCitadel_flat.sol:2173:24: Warning: Operator Order Issue.\n        uint256 _fee = _calculateFee(r, withdrawalFee)",
+    "web3bugs_110_H_01_StakedCitadel_flat.sol:2177:9: Warning: Operator Order Issue.\n        IVesting(vesting).setupVesting(msg.sender, _amount, block.timestamp)",
+    "web3bugs_110_H_01_StakedCitadel_flat.sol:2178:9: Warning: Operator Order Issue.\n        token.safeTransfer(vesting, _amount)"
+   ],
+   [
+    "web3bugs_110_H_01_StakedCitadel_flat.sol:1730:19: Warning: Operator Order Issue.\n        _withdraw(balanceOf(msg.sender)",
+    "web3bugs_110_H_01_StakedCitadel_flat.sol:1730:9: Warning: Operator Order Issue.\n        _withdraw(balanceOf(msg.sender))",
+    "web3bugs_110_H_01_StakedCitadel_flat.sol:2158:45: Warning: Operator Order Issue.\n        uint256 r = (balance() * _shares) / totalSupply()",
+    "web3bugs_110_H_01_StakedCitadel_flat.sol:2158:22: Warning: Operator Order Issue.\n        uint256 r = (balance()",
+    "web3bugs_110_H_01_StakedCitadel_flat.sol:1641:16: Warning: Operator Order Issue.\n        return token.balanceOf(address(this))",
+    "web3bugs_110_H_01_StakedCitadel_flat.sol:2159:9: Warning: Operator Order Issue.\n        _burn(msg.sender, _shares)",
+    "web3bugs_110_H_01_StakedCitadel_flat.sol:2162:21: Warning: Operator Order Issue.\n        uint256 b = token.balanceOf(address(this))",
+    "web3bugs_110_H_01_StakedCitadel_flat.sol:2173:24: Warning: Operator Order Issue.\n        uint256 _fee = _calculateFee(r, withdrawalFee)",
+    "web3bugs_110_H_01_StakedCitadel_flat.sol:2177:9: Warning: Operator Order Issue.\n        IVesting(vesting).setupVesting(msg.sender, _amount, block.timestamp)",
+    "web3bugs_110_H_01_StakedCitadel_flat.sol:2178:9: Warning: Operator Order Issue.\n        token.safeTransfer(vesting, _amount)"
+   ]
+  ],
+  "indivisible_amount": [],
+  "precision_loss_trend": [
+   [
+    "web3bugs_110_H_01_StakedCitadel_flat.sol:1723:9: Warning: Precision Loss Trend.\n        _withdraw(_shares)",
+    "web3bugs_110_H_01_StakedCitadel_flat.sol:2158:45: Warning: Precision Loss Trend.\n        uint256 r = (balance() * _shares) / totalSupply()",
+    "web3bugs_110_H_01_StakedCitadel_flat.sol:2158:22: Warning: Precision Loss Trend.\n        uint256 r = (balance()",
+    "web3bugs_110_H_01_StakedCitadel_flat.sol:1641:16: Warning: Precision Loss Trend.\n        return token.balanceOf(address(this))",
+    "web3bugs_110_H_01_StakedCitadel_flat.sol:2159:9: Warning: Precision Loss Trend.\n        _burn(msg.sender, _shares)",
+    "web3bugs_110_H_01_StakedCitadel_flat.sol:2162:21: Warning: Precision Loss Trend.\n        uint256 b = token.balanceOf(address(this))",
+    "web3bugs_110_H_01_StakedCitadel_flat.sol:2165:13: Warning: Precision Loss Trend.\n            IStrategy(strategy).withdraw(_toWithdraw)",
+    "web3bugs_110_H_01_StakedCitadel_flat.sol:2166:30: Warning: Precision Loss Trend.\n            uint256 _after = token.balanceOf(address(this))",
+    "web3bugs_110_H_01_StakedCitadel_flat.sol:2173:24: Warning: Precision Loss Trend.\n        uint256 _fee = _calculateFee(r, withdrawalFee)",
+    "web3bugs_110_H_01_StakedCitadel_flat.sol:2177:9: Warning: Precision Loss Trend.\n        IVesting(vesting).setupVesting(msg.sender, _amount, block.timestamp)",
+    "web3bugs_110_H_01_StakedCitadel_flat.sol:2178:9: Warning: Precision Loss Trend.\n        token.safeTransfer(vesting, _amount)"
+   ],
+   [
+    "web3bugs_110_H_01_StakedCitadel_flat.sol:1730:19: Warning: Precision Loss Trend.\n        _withdraw(balanceOf(msg.sender)",
+    "web3bugs_110_H_01_StakedCitadel_flat.sol:1730:9: Warning: Precision Loss Trend.\n        _withdraw(balanceOf(msg.sender))",
+    "web3bugs_110_H_01_StakedCitadel_flat.sol:2158:45: Warning: Precision Loss Trend.\n        uint256 r = (balance() * _shares) / totalSupply()",
+    "web3bugs_110_H_01_StakedCitadel_flat.sol:2158:22: Warning: Precision Loss Trend.\n        uint256 r = (balance()",
+    "web3bugs_110_H_01_StakedCitadel_flat.sol:1641:16: Warning: Precision Loss Trend.\n        return token.balanceOf(address(this))",
+    "web3bugs_110_H_01_StakedCitadel_flat.sol:2159:9: Warning: Precision Loss Trend.\n        _burn(msg.sender, _shares)",
+    "web3bugs_110_H_01_StakedCitadel_flat.sol:2162:21: Warning: Precision Loss Trend.\n        uint256 b = token.balanceOf(address(this))",
+    "web3bugs_110_H_01_StakedCitadel_flat.sol:2165:13: Warning: Precision Loss Trend.\n            IStrategy(strategy).withdraw(_toWithdraw)",
+    "web3bugs_110_H_01_StakedCitadel_flat.sol:2166:30: Warning: Precision Loss Trend.\n            uint256 _after = token.balanceOf(address(this))",
+    "web3bugs_110_H_01_StakedCitadel_flat.sol:2173:24: Warning: Precision Loss Trend.\n        uint256 _fee = _calculateFee(r, withdrawalFee)",
+    "web3bugs_110_H_01_StakedCitadel_flat.sol:2177:9: Warning: Precision Loss Trend.\n        IVesting(vesting).setupVesting(msg.sender, _amount, block.timestamp)",
+    "web3bugs_110_H_01_StakedCitadel_flat.sol:2178:9: Warning: Precision Loss Trend.\n        token.safeTransfer(vesting, _amount)"
+   ]
+  ],
+  "exchange_problem": [],
+  "exchange_rounding": [],
+  "profit_opportunity": []
+ },
+ "bool_defect": {
+  "div_in_path": true,
+  "operator_order_issue": true,
+  "indivisible_amount": false,
+  "precision_loss_trend": true,
+  "exchange_problem": false,
+  "exchange_rounding": false,
+  "profit_opportunity": false
+ },
+ "address": "",
+ "contract_count": 5,
+ "storage_var_count": 49,
+ "pub_fun_count": 81
+}
