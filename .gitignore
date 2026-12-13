@@ -52,6 +52,10 @@ paper/*.cls
 paper/first_revision/main.*
 paper/first_revision/*.cls
 
+# ---- Local-only early prototype (VS Code front-end; not wired to the current analyzer) ----
+intent-checker/
+WebSocketServer.py
+
 # ---- Internal working notes (never publish) ----
 First Revision/
 PROCESS_GUIDE*.md

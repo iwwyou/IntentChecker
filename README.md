@@ -116,7 +116,6 @@ exit.
 .
 ├── main.py                 # CLI entry point: replays a case JSON (source + annotation events)
 ├── run_case.py             # same, with per-annotation result printing
-├── WebSocketServer.py      # FastAPI WebSocket bridge for the VS Code extension (ws://localhost:8000/ws)
 ├── requirements.txt / install.sh
 │
 ├── Parser/                 # ANTLR-generated Solidity parser (partial-fragment grammar + annotations)
@@ -126,7 +125,6 @@ exit.
 ├── Utils/                  # CFG helpers, SnapshotManager
 ├── Dependencies/           # pre-analyzed interface/library/contract CFGs (.pkl) + generator
 ├── Libraries/              # built-in library models (e.g. SafeMath)
-├── intent-checker/         # VS Code extension front-end
 │
 ├── evaluation/
 │   ├── RQ1/                # benchmark + expressibility/validation (RQ1)
@@ -181,8 +179,6 @@ source .venv/bin/activate          # macOS / Linux
 
 ## Running IntentChecker
 
-### On a case file
-
 A case file is a JSON list of source-code events
 (`{"code", "startLine", "endLine", "event"}`) that replays how a contract,
 its intent annotations, and its debug annotations are entered into the
@@ -195,18 +191,6 @@ python main.py evaluation/RQ1/cases/web3bugs_5_H_07/web3bugs_5_H_07.json
 The output lists the judgment (`SATISFIED` / `WARNING` / `VIOLATED`) for
 each intent annotation, with its interval diagnostics and the analysis
 time (`[TIMING]`).
-
-### From VS Code
-
-```bash
-uvicorn WebSocketServer:app --port 8000
-```
-
-Then open `intent-checker/` in VS Code and launch the extension
-(F5, *Run Extension*). The extension streams editor changes to
-`ws://localhost:8000/ws`.
-
-<!-- TODO: intent-checker/README.md is still the VS Code template; add usage notes there or remove it. -->
 
 ---
 

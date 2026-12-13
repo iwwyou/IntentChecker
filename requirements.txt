@@ -9,11 +9,6 @@ antlr4-python3-runtime==4.12.0
 # CFG / interval-topology graph backend
 networkx>=3.4,<4.0
 
-# WebSocket bridge for the VSCode extension (intent-checker/)
-fastapi>=0.115
-uvicorn[standard]>=0.30
-websockets>=12
-
 # evaluation/paper_stats.py (paper statistics + Figs. 7-9)
 matplotlib>=3.8
 numpy>=1.26
