@@ -406,6 +406,10 @@ SolQDebug (https://doi.org/10.1007/s10515-026-00618-9).
 
 IntentChecker is released under the [MIT License](LICENSE).
 
+**Patent notice.** Some of the techniques implemented in IntentChecker are
+the subject of Korean patent application No. 10-2024-0052599
+(https://doi.org/10.8080/1020240052599).
+
 Third-party material in this repository keeps its original license:
 
 | Path | Origin | License |
