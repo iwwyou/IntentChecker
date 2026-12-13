@@ -3,9 +3,8 @@ RQ1 전체 케이스 실행 + CSV 출력
 
 각 케이스를 main.py subprocess로 실행하여
 분석 시간(dependency 제외), intent 타입, 결과를 수집한다.
-출력은 evaluation/RQ1/rq1_results.csv 로 저장된다.
-3-run 평균/표준편차 + 5개 complexity metric 까지 모은 rq1_metrics.csv
-는 collect_metrics.py 가 본 스크립트를 N 회 호출해서 만든다.
+출력은 evaluation/RQ1/rq1_results.csv 로 저장된다 (1회 실행).
+논문의 10-run latency 는 evaluation/RQ2/collect_rq2b.py 가 측정한다.
 
 Usage:
     python evaluation/RQ1/run_all.py                # 전체 실행 + CSV 출력

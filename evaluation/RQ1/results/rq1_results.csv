@@ -1,2 +1,0 @@
-case_id,category,source_file,target_contract,target_function,bug_lines,intent_type,intent_clause_type,intent_expression,intent_line,expected_result,actual_result,is_correct,risk_score,total_intents,num_violations,num_satisfied,execution_time_sec
-Nokon,exchange_problem,Dataset/Numscout/contraction/exchange_problem/Nokon_contraction.json,Nokon,buy,51,During,CommonClause,amountToBuy >= 1250000000012,51,violated,violated,True,10.0,1,1,0,0.28

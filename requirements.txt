@@ -14,9 +14,10 @@ fastapi>=0.115
 uvicorn[standard]>=0.30
 websockets>=12
 
-# Plotting and stats used by evaluation/RQ1, evaluation/RQ3, and
-# evaluation/validation_soundness (figure regeneration + correlation
-# analysis)
+# evaluation/paper_stats.py (paper statistics + Figs. 7-9)
 matplotlib>=3.8
 numpy>=1.26
-scipy>=1.11
+openpyxl>=3.1
+
+# evaluation/RQ1/z3_solvers/ (helpers that derive debug-annotation values)
+z3-solver>=4.12

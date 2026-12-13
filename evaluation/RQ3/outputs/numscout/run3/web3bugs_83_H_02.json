@@ -1,0 +1,45 @@
+{
+ "evm_code_coverage": "50.8",
+ "instructions": "5129",
+ "time": "1200.9792058467865",
+ "analysis": {
+  "div_in_path": [],
+  "operator_order_issue": [
+   [
+    "web3bugs_83_H_02_MasterChef_flat.sol:2263:48: Warning: Operator Order Issue.\n        UserInfo storage user = userInfo[_pid][_msgSender()",
+    "web3bugs_83_H_02_MasterChef_flat.sol:2264:9: Warning: Operator Order Issue.\n        updatePool(_pid)",
+    "web3bugs_83_H_02_MasterChef_flat.sol:2244:25: Warning: Operator Order Issue.\n        uint lpSupply = pool.depositToken.balanceOf(address(this))",
+    "web3bugs_83_H_02_MasterChef_flat.sol:2254:27: Warning: Operator Order Issue.\n        uint multiplier = getMultiplier(pool.lastRewardBlock, block.number)",
+    "web3bugs_83_H_02_MasterChef_flat.sol:2213:16: Warning: Operator Order Issue.\n        return _to.sub(_from)",
+    "web3bugs_83_H_02_MasterChef_flat.sol:2255:29: Warning: Operator Order Issue.\n        uint concurReward = multiplier.mul(concurPerBlock)",
+    "web3bugs_83_H_02_MasterChef_flat.sol:2255:29: Warning: Operator Order Issue.\n        uint concurReward = multiplier.mul(concurPerBlock).mul(pool.allocPoint)",
+    "web3bugs_83_H_02_MasterChef_flat.sol:2255:29: Warning: Operator Order Issue.\n        uint concurReward = multiplier.mul(concurPerBlock).mul(pool.allocPoint).div(totalAllocPoint)",
+    "web3bugs_83_H_02_MasterChef_flat.sol:2256:61: Warning: Operator Order Issue.\n        pool.accConcurPerShare = pool.accConcurPerShare.add(concurReward.mul(_concurShareMultiplier)",
+    "web3bugs_83_H_02_MasterChef_flat.sol:2256:61: Warning: Operator Order Issue.\n        pool.accConcurPerShare = pool.accConcurPerShare.add(concurReward.mul(_concurShareMultiplier).div(lpSupply)",
+    "web3bugs_83_H_02_MasterChef_flat.sol:2256:34: Warning: Operator Order Issue.\n        pool.accConcurPerShare = pool.accConcurPerShare.add(concurReward.mul(_concurShareMultiplier).div(lpSupply))",
+    "web3bugs_83_H_02_MasterChef_flat.sol:2269:17: Warning: Operator Order Issue.\n                safeConcurTransfer(_recipient, pending)",
+    "web3bugs_83_H_02_MasterChef_flat.sol:2307:30: Warning: Operator Order Issue.\n        uint concurBalance = concur.balanceOf(address(this))",
+    "web3bugs_83_H_02_MasterChef_flat.sol:2312:31: Warning: Operator Order Issue.\n            transferSuccess = concur.transfer(_to, _amount)",
+    "web3bugs_83_H_02_MasterChef_flat.sol:2312:31: Warning: Operator Order Issue.\n            transferSuccess = concur.transfer(_to, _amount)"
+   ]
+  ],
+  "indivisible_amount": [],
+  "precision_loss_trend": [],
+  "exchange_problem": [],
+  "exchange_rounding": [],
+  "profit_opportunity": []
+ },
+ "bool_defect": {
+  "div_in_path": false,
+  "operator_order_issue": true,
+  "indivisible_amount": false,
+  "precision_loss_trend": false,
+  "exchange_problem": false,
+  "exchange_rounding": false,
+  "profit_opportunity": false
+ },
+ "address": "",
+ "contract_count": 5,
+ "storage_var_count": 15,
+ "pub_fun_count": 22
+}
