@@ -137,7 +137,7 @@ exit.
 │   └── DappSCAN_contract_analysis/ # numeric-type statistics quoted in the Introduction
 │
 ├── Dataset/                # raw source corpora collected before benchmark curation
-└── paper/                  # LaTeX sources and figures
+└── paper/                  # figures used in the paper (the article itself: see the DOI above)
 ```
 
 Appendix A.3 (Table 14) of the paper maps the architectural components
@@ -404,5 +404,13 @@ SolQDebug (https://doi.org/10.1007/s10515-026-00618-9).
 
 ## License
 
-<!-- TODO: choose a license (e.g. MIT / Apache-2.0). Benchmark sources keep the licenses of their origins (Web3Bugs, NumScout, Fly-in-the-Ointment). -->
-To be determined.
+IntentChecker is released under the [MIT License](LICENSE).
+
+Third-party material in this repository keeps its original license:
+
+| Path | Origin | License |
+| :--- | :--- | :--- |
+| `evaluation/RQ1/target_contracts_*/`, `Dataset/` | Web3Bugs (Code4rena contests), NumScout, Fly-in-the-Ointment | Per file (SPDX header): MIT, GPL-3.0, AGPL-3.0, BUSL-1.1, … |
+| `Parser/Solidity.g4` | solidity-antlr4 (F. Bond, G. Sá) | MIT |
+| `evaluation/RQ3/patches/gptscan/`, `evaluation/RQ3/patches/sctype/` | patches against GPTScan / ScType | AGPL-3.0 (as the upstream tools) |
+| `evaluation/RQ3/patches/numscout/` | patch against NumScout | Apache-2.0 (as the upstream tool) |

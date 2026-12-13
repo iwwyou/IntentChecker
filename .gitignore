@@ -38,6 +38,24 @@ paper/*.log
 paper/*.out
 paper/*.synctex.gz
 
+# ---- Local-only paper material (manuscripts, correspondence, third-party PDFs) ----
+# Only figures under paper/ are published; the article itself is linked by DOI.
+paper/Reference/
+paper/chamgo/
+paper/backup/
+paper/submission/
+paper/submssion/
+paper/cover_letter.md
+paper/*.tex
+paper/*.pdf
+paper/*.cls
+paper/first_revision/main.*
+paper/first_revision/*.cls
+
+# ---- Internal working notes (never publish) ----
+First Revision/
+PROCESS_GUIDE*.md
+
 # ---- Node ----
 node_modules/
 npm-debug.log*
